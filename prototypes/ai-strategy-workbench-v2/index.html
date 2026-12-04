@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 战略工作台 · 原型 v2（A 版主标本对齐 · Issue #3）</title>
+<style>
+  :root {
+    --bg:#0a0f0d; --sidebar:#0c1310; --panel:#111a16; --panel-2:#16211c; --panel-3:#1b2822;
+    --line:#22302a; --text:#e8f2ec; --muted:#7f9288; --accent:#39d98a; --accent-2:#27b56e;
+    --accent-soft:rgba(57,217,138,.12); --amber:#f2b53b; --amber-soft:rgba(242,181,59,.13);
+    --blue:#4aa8ff; --blue-soft:rgba(74,168,255,.12); --red:#ff6b61; --red-soft:rgba(255,107,97,.13);
+    --purple:#a78bfa; --purple-soft:rgba(167,139,250,.12); --cyan:#38bdf8; --cyan-soft:rgba(56,189,248,.12);
+    --radius:14px; --shadow:0 12px 34px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:radial-gradient(1200px 600px at 75% -10%,rgba(57,217,138,.08),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;min-height:100vh}
+  button,input,select{font:inherit;color:inherit}
+
+  /* A 版视觉基准：224px 左侧栏 + 主区 */
+  .app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,#0d1511 0%,#0a100d 100%);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .logo-mark{width:38px;height:38px;border-radius:11px;flex:none;background:linear-gradient(135deg,var(--accent),#1f8f5b);color:#07130d;font-weight:850;font-size:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(57,217,138,.22)}
+  .logo-title{font-size:15.5px;font-weight:800;letter-spacing:.2px}
+  .logo-sub{font-size:11px;color:var(--muted);margin-top:-2px}
+  .side-group-title{font-size:10.5px;color:var(--muted);letter-spacing:.12em;padding:0 10px;margin-bottom:6px;text-transform:uppercase}
+  .side-nav{display:flex;flex-direction:column;gap:3px}
+  .nav-item{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 10px;border-radius:10px;color:#9fb0a6;font-size:12.5px;font-weight:650;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;width:100%;transition:.15s}
+  .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+  .nav-item.active{background:var(--accent-soft);border-color:rgba(57,217,138,.28);color:var(--accent)}
+  .nav-num{width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.06);font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .nav-item.active .nav-num{background:var(--accent);color:#062014;font-weight:800}
+  .nav-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-badge{min-width:22px;height:19px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .nav-badge.green{background:var(--accent-soft);color:var(--accent)}
+  .nav-badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .nav-badge.blue{background:var(--blue-soft);color:var(--blue)}
+
+  /* A 版 cloud-card */
+  .cloud-card{margin-top:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px}
+  .cloud-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+  .cloud-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(242,181,59,.14);flex:none}
+  .cloud-sub{color:var(--muted);font-size:10.5px;margin:4px 0 0;line-height:1.45}
+
+  .main{min-width:0;padding:18px 22px 42px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .top-tabs{display:flex;gap:5px;flex-wrap:wrap}
+  .top-tab{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer}
+  .top-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .top-tab.active{background:var(--accent-soft);border-color:rgba(57,217,138,.3);color:var(--accent)}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .state-switcher{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .state-switcher button{min-height:28px;padding:0 9px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer}
+  .state-switcher button.active{background:var(--accent-soft);color:var(--accent)}
+  .icon-btn{min-width:36px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+  .icon-btn:hover{border-color:rgba(57,217,138,.35);color:var(--accent)}
+  .avatar{width:36px;height:36px;border-radius:10px;border:1px solid rgba(57,217,138,.35);background:linear-gradient(135deg,#1f6f4a,#123b29);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}
+
+  /* A 版 Hero 区 */
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+  .hero-left{display:flex;align-items:center;gap:14px;min-width:0}
+  .hero-emblem{width:58px;height:58px;border-radius:15px;flex:none;background:linear-gradient(145deg,#1c5c3e,#0e2c1e);border:1px solid rgba(57,217,138,.32);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 22px rgba(57,217,138,.12)}
+  .hero-emblem span{font-size:19px;font-weight:900;color:var(--accent);letter-spacing:-1px}
+  .hero-eyebrow{margin:0 0 2px;color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.1em}
+  h1{margin:0 0 3px;font-size:clamp(20px,2.6vw,28px);line-height:1.25;letter-spacing:-.4px}
+  .hero-sub{margin:0;color:var(--muted);font-size:12px}
+  .hero-quick{display:flex;gap:8px;flex-wrap:wrap}
+  .quick-chip{min-width:78px;min-height:54px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:var(--muted)}
+  .quick-chip b{color:var(--amber);font-size:14px}
+  .quick-chip.c1{border-color:rgba(57,217,138,.35)} .quick-chip.c2{border-color:rgba(74,168,255,.3)} .quick-chip.c3{border-color:rgba(242,181,59,.3)} .quick-chip.c4{border-color:rgba(167,139,250,.3)}
+
+  .banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .banner.info{background:var(--blue-soft);border:1px solid rgba(74,168,255,.28);color:#bfe0ff}
+  .banner.warn{background:var(--amber-soft);border:1px solid rgba(242,181,59,.32);color:#fde3a7}
+  .banner.error{background:var(--red-soft);border:1px solid rgba(255,107,97,.35);color:#ffb3ad}
+
+  /* A 版 6 KPI 网格 */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  .kpi-label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:11.5px;font-weight:650}
+  .kpi-val{font-size:21px;font-weight:850;color:var(--amber);letter-spacing:-.4px}
+  .kpi-val.sample{color:var(--blue)}
+  .kpi-meta{font-size:10px;color:var(--muted);border-top:1px dashed rgba(255,255,255,.08);padding-top:5px;line-height:1.45}
+
+  .section{display:flex;flex-direction:column;gap:14px}
+  .content-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .panel-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .panel-title h2{margin:0;font-size:15px}
+  .panel-title .sub{color:var(--muted);font-size:11.5px;margin-top:2px}
+
+  .badge{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:var(--muted);white-space:nowrap}
+  .badge.green{background:var(--accent-soft);color:var(--accent)}
+  .badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .badge.blue{background:var(--blue-soft);color:var(--blue)}
+  .badge.red{background:var(--red-soft);color:var(--red)}
+  .badge.purple{background:var(--purple-soft);color:var(--purple)}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+  table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:600px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  th{color:var(--muted);font-size:10.5px;font-weight:700;background:rgba(255,255,255,.02)}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.06);color:#bfead2}
+
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .filter-bar select,.filter-bar input{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12px;outline:0}
+  .filter-bar input{flex:1 1 180px}
+  .btn{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#062014}
+
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+  .item-card{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--panel-2);padding:12px;display:flex;flex-direction:column;gap:6px}
+  .item-card.pri-high{border-left-color:var(--red)} .item-card.pri-mid{border-left-color:var(--amber)} .item-card.pri-low{border-left-color:var(--blue)}
+  .item-card.is-done{border-left-color:var(--muted);opacity:.78}
+  .card-tags{display:flex;gap:5px;flex-wrap:wrap}
+  .card-title{font-size:13px;font-weight:750}
+  .card-note{font-size:11px;color:var(--muted)}
+  .card-foot{font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:auto;display:flex;justify-content:space-between;gap:6px}
+
+  .side-stack{display:flex;flex-direction:column;gap:14px}
+  .trend-svg{width:100%;height:74px;display:block}
+  .state-box{padding:26px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--panel-2);color:var(--muted);font-size:12.5px}
+  .state-box.err{border-color:rgba(255,107,97,.4);background:var(--red-soft);color:#ffc0ba}
+  .state-box b{display:block;font-size:13.5px;color:var(--text);margin-bottom:4px}
+
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .decision-card{border:1px solid rgba(242,181,59,.3);background:var(--panel-2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .decision-card h3{margin:0 0 4px;font-size:13px}
+  .decision-card p{margin:0;font-size:11.5px;color:var(--muted)}
+
+  .modal{position:fixed;inset:0;background:rgba(3,8,5,.74);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal-card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .modal-head h2{margin:0;font-size:15.5px}
+  .field-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px}
+  .field-preview div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .field-preview b{display:block;color:var(--accent);margin-bottom:2px}
+
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+
+  @media(max-width:1180px){.content-grid{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:14px}
+    .side-nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .nav-item{width:auto;flex:none}
+    .side-group-title,.cloud-card{display:none}
+    .main{padding:14px 12px 32px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- A 版模块 1: sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">W</div>
+      <div>
+        <div class="logo-title">AI 战略工作台</div>
+        <div class="logo-sub">原型 v2 · A 版主标本对齐</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="side-group-title">7 大核心模块</div>
+      <nav class="side-nav" id="navList">
+        <button class="nav-item active" type="button" data-tab="overview"><span class="nav-num">1</span><span class="nav-label">总览</span><span class="nav-badge green">A10→7</span></button>
+        <button class="nav-item" type="button" data-tab="agents"><span class="nav-num">2</span><span class="nav-label">Agent状态与额度</span><span class="nav-badge amber">未知</span></button>
+        <button class="nav-item" type="button" data-tab="queue"><span class="nav-num">3</span><span class="nav-label">任务队列</span><span class="nav-badge blue">9字段</span></button>
+        <button class="nav-item" type="button" data-tab="wechat"><span class="nav-num">4</span><span class="nav-label">微信客服</span><span class="nav-badge amber">未知</span></button>
+        <button class="nav-item" type="button" data-tab="kb"><span class="nav-num">5</span><span class="nav-label">商品知识库</span><span class="nav-badge amber">未知</span></button>
+        <button class="nav-item" type="button" data-tab="assets"><span class="nav-num">6</span><span class="nav-label">资产归档</span><span class="nav-badge">已登记</span></button>
+        <button class="nav-item" type="button" data-tab="decisions"><span class="nav-num">7</span><span class="nav-label">待决策</span><span class="nav-badge amber">需批准</span></button>
+      </nav>
+    </div>
+
+    <!-- A 版模块 10: cloud-card -->
+    <div class="cloud-card">
+      <div class="cloud-head"><span class="cloud-dot"></span><span>云服务状态：未知</span></div>
+      <div class="cloud-sub">v2 遵守零外部网络请求红线（未连接云数据库与大模型）；可用模型数：未知。</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- A 版模块 2: topbar -->
+    <header class="topbar">
+      <div class="top-tabs" id="topTabs">
+        <button class="top-tab active" type="button" data-tab="overview">总览</button>
+        <button class="top-tab" type="button" data-tab="queue">任务队列（A看板）</button>
+        <button class="top-tab" type="button" data-tab="agents">Agent与AI状态</button>
+        <button class="top-tab" type="button" data-tab="decisions">待决策红线</button>
+      </div>
+      <div class="top-actions">
+        <div class="state-switcher" id="stateSwitcher" title="验收测试态切换">
+          <button type="button" class="active" data-mode="normal">正常态</button>
+          <button type="button" data-mode="empty">空状态</button>
+          <button type="button" data-mode="error">错误态</button>
+        </div>
+        <button class="icon-btn" type="button" id="localRefreshBtn" title="仅更新本地核验时间，不发网络请求">↻ 本地刷新</button>
+        <button class="avatar" type="button" title="主人身份（对应 A 版 profile / 7.待决策）">我</button>
+      </div>
+    </header>
+
+    <!-- A 版模块 3: hero -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-emblem"><span>AI</span></div>
+        <div>
+          <p class="hero-eyebrow">WORKSPACE V2 · ALIGNED TO SPECIMEN A (650L)</p>
+          <h1 id="pageTitle">1. 总览 · AI 战略工作台（原型 v2）</h1>
+          <p class="hero-sub" id="pageSub">以 WorkBuddy 回执 7419962643 的 A 线上发布版为主标本 · 零外部接口 · 未接线指标统一标「未知」</p>
+        </div>
+      </div>
+      <div class="hero-quick">
+        <div class="quick-chip c1"><b>未知</b>实时事项</div>
+        <div class="quick-chip c2"><b>未知</b>进行中</div>
+        <div class="quick-chip c3"><b>未知</b>今日到期</div>
+        <div class="quick-chip c4"><b>未知</b>可用模型</div>
+      </div>
+    </section>
+
+    <div class="banner info">
+      <span>当前基准：<b>A 线上发布版（10 模块 / work_items 9 字段 / 6 类 category 枚举）</b>；B 版五视图/记忆/规则留作后续增量参考，不在 v2 并入；C 版枚举差异已在任务队列标注。</span>
+      <span class="badge blue" id="checkedAtBadge">本地核验时间：--</span>
+    </div>
+
+    <div class="banner error" id="globalErrorBanner" hidden>
+      <span>错误状态演练（Error State）：覆盖无权限（403）、模型额度受限（quota_exceeded）与只读网关超时（504）。失败时绝不回退为伪造实时数字。</span>
+      <button class="btn" type="button" id="recoverNormalBtn">恢复正常态</button>
+    </div>
+
+    <div id="viewRoot" class="section"></div>
+
+    <footer>AI 战略工作台 原型 v2 · Antigravity 交付 · 以 A 线上版为主标本（回执 7419962643 / 7420043609）· 零外部网络请求</footer>
+  </main>
+</div>
+
+<!-- A 版模块 9: addModal（v2 仅作字段结构规范演示，不写云库） -->
+<div class="modal" id="addModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>新建事项字段规范（对齐 A 版 addModal）</h2>
+      <button class="icon-btn" type="button" id="closeModalBtn">×</button>
+    </div>
+    <div class="banner warn" style="margin-bottom:10px"><span>v2 遵守零云接口红线，此弹层仅展示 A 版 7 个输入字段与枚举口径，不执行数据库写入。</span></div>
+    <div class="field-preview">
+      <div><b>title（必填）</b>TEXT · 事项标题（≤120字）</div>
+      <div><b>category（A 版 6 枚举）</b>工作 / 经营 / 客户 / 数据 / 协作 / 产品</div>
+      <div><b>priority</b>高 / 中 / 低</div>
+      <div><b>status</b>待处理 / 进行中 / 已完成</div>
+      <div><b>assignee</b>TEXT · 负责人（≤40字）</div>
+      <div><b>plan_date</b>DATE · 计划日期</div>
+      <div style="grid-column:1/-1"><b>note</b>TEXT · 备注（≤200字）；另由系统自动生成 <code>id</code> 与 <code>created_at</code></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SPECIMEN_A_SRC = "WorkBuddy 更正版设计标本 v1（回执 7419962643 · A 线上版）";
+  var SPECIMEN_A_TIME = "2026-12-04T18:07:58Z";
+  var SPECIMEN_SHOT_COMMIT = "3f524a4e5ed116632a6e810daf7b2585fc4c8860";
+  var checkedAt = formatNow();
+  var currentTab = "overview";
+  var viewMode = "normal";
+  var qFilter = { status:"全部", category:"全部", priority:"全部", search:"" };
+
+  // A 版统一 6 类 category 枚举
+  var A_CATEGORIES = ["工作", "经营", "客户", "数据", "协作", "产品"];
+
+  function formatNow(){
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2, "0"); };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  var MODULES = [
+    { id:"overview", num:1, name:"总览", desc:"承接 A 版 hero / kpis / 今日事项概览，完整呈现 A10→7 映射表" },
+    { id:"agents", num:2, name:"Agent状态与额度", desc:"承接 A 版 aiPanel / cloud-card 口径（本地演示，未连接 AI）" },
+    { id:"queue", num:3, name:"任务队列", desc:"承接 A 版 boardPanel / 今日任务面板 / addModal，统一 A 版 work_items 9 字段与 6 枚举" },
+    { id:"wechat", num:4, name:"微信客服", desc:"工作台 7 模块扩展项 · TEST_ONLY 安全边界占位，未接线标「未知」" },
+    { id:"kb", num:5, name:"商品知识库", desc:"工作台 7 模块扩展项 · SKU / FAQ 指标未接线标「未知」" },
+    { id:"assets", num:6, name:"资产归档", desc:"归档 A/B/C 三版标本差异、workbuddy/specimen-v1 截图提交与 v0/v1/v2 原型索引" },
+    { id:"decisions", num:7, name:"待决策", desc:"承接 A 版 profile 主人身份边界，锁定合并/发布/付款/改权限审批红线" }
+  ];
+
+  // A 版 10 模块 -> 工作台 7 模块映射表（替换旧 9->7 映射）
+  var A10_MAPPING = [
+    { idx:1, mod:"sidebar", name:"左侧导航与品牌区", pos:"左栏 224px", target:"全局导航框架 + 1. 总览", basis:"保留 A 版深色 224px 侧栏骨架，导航项统一收口为工作台 7 大核心模块。" },
+    { idx:2, mod:"topbar", name:"顶栏与标签", pos:"顶部", target:"全局工具栏 + 7. 待决策（头像）", basis:"承接高频模块快捷切换、本地刷新与验收态切换；头像映射为主人审批身份。" },
+    { idx:3, mod:"hero", name:"问候区与 4 快捷 chip", pos:"主区顶部", target:"1. 总览", basis:"保留 A 版 AI 徽标、问候与 4 快捷指标卡视觉，未接线实时值统一标「未知」。" },
+    { idx:4, mod:"kpis", name:"6 张 KPI 指标卡", pos:"Hero 下方", target:"1. 总览", basis:"保留 A 版 6 指标卡网格，补齐 Issue #3 要求的「来源 / 刷新规则 / 更新时间」与未知标记。" },
+    { idx:5, mod:"boardPanel", name:"事项看板", pos:"主内容左列", target:"3. 任务队列", basis:"完整承接状态/类别/优先级/搜索筛选与卡片流，category 统一用 A 版 6 枚举。" },
+    { idx:6, mod:"aiPanel", name:"AI 指挥中心", pos:"主内容右列上", target:"2. Agent状态与额度", basis:"承接模型列表、5 角色与对话位结构；v2 严守零云接口，标注「本地演示，未连接 AI」。" },
+    { idx:7, mod:"今日任务面板", name:"今日到期任务清单", pos:"主内容右列中", target:"3. 任务队列 + 1. 总览", basis:"按 plan_date 聚焦今日到期事项口径，在任务队列右侧与总览同步呈现。" },
+    { idx:8, mod:"今日事项概览", name:"近 7 日趋势 SVG", pos:"主内容右列下", target:"1. 总览", basis:"保留 A 版 SVG 趋势位与完成率指标口径；未接线时实时值标「未知」，仅保留结构占位。" },
+    { idx:9, mod:"addModal", name:"新建事项弹层", pos:"全局弹层", target:"3. 任务队列", basis:"承接除 id/created_at 外 7 个输入字段与 A 版 6 枚举规范；v2 仅作只读字段演示，不写库。" },
+    { idx:10, mod:"cloud-card", name:"云服务状态卡", pos:"左侧栏底部", target:"2. Agent状态与额度 + 1. 总览", basis:"保留左侧底部状态位，实时连接态与模型数在步骤 4 前统一标「未知」。" }
+  ];
+
+  // A 版 work_items 9 字段（含 C 版资料库枚举差异标注）
+  var A_FIELDS = [
+    { field:"id", type:"BIGINT（自增主键）", enumSpec:"系统自增", cDiff:"C 版资料库为系统隐式行 ID", src:"A 版 work_items（回执 7419962643）" },
+    { field:"title", type:"TEXT", enumSpec:"必填，≤120 字", cDiff:"对应 C 版「事项」(text)", src:"A 版 work_items（回执 7419962643）" },
+    { field:"category", type:"TEXT", enumSpec:"A 版统一 6 枚举：工作 / 经营 / 客户 / 数据 / 协作 / 产品", cDiff:"⚠️ 枚举差异：C 版为 select（待办 / 会议 / 项目 / 提醒），v2 统一采用 A 版 6 枚举", src:"A 版 work_items + Muse 指令 7420043609" },
+    { field:"status", type:"TEXT", enumSpec:"待处理 / 进行中 / 已完成", cDiff:"与 C 版「状态」一致", src:"A 版 work_items（回执 7419962643）" },
+    { field:"priority", type:"TEXT", enumSpec:"高 / 中 / 低", cDiff:"与 C 版「优先级」一致", src:"A 版 work_items（回执 7419962643）" },
+    { field:"assignee", type:"TEXT", enumSpec:"选填，≤40 字", cDiff:"对应 C 版「负责人」(text)", src:"A 版 work_items（回执 7419962643）" },
+    { field:"plan_date", type:"DATE", enumSpec:"YYYY-MM-DD", cDiff:"对应 C 版「计划日期」(date)", src:"A 版 work_items（回执 7419962643）" },
+    { field:"note", type:"TEXT", enumSpec:"选填，≤200 字", cDiff:"对应 C 版「备注」(text)", src:"A 版 work_items（回执 7419962643）" },
+    { field:"created_at", type:"TIMESTAMPTZ", enumSpec:"系统生成", cDiff:"C 版资料库无显式列；样例中标为「未知（样例未提供）」", src:"A 版 work_items（回执 7419962643）" }
+  ];
+
+  // WorkBuddy 回执 7419962643 第 9 节提供的 5 条自建测试样例（非实时）
+  var SAMPLE_ITEMS = [
+    { id:1, title:"梳理本周经营重点与目标拆解", category:"经营", status:"进行中", priority:"高", assignee:"我", plan_date:"2026-12-04", note:"聚焦核心指标与关键项目推进", created_at:"未知（样例未提供）" },
+    { id:2, title:"跟进客户 A 的合同签署进度", category:"客户", status:"已完成", priority:"高", assignee:"我", plan_date:"2026-12-04", note:"等待对方法务反馈", created_at:"未知（样例未提供）" },
+    { id:3, title:"整理季度数据并输出分析简报", category:"数据", status:"待处理", priority:"中", assignee:"小林", plan_date:"2026-12-05", note:"结合近三个月趋势", created_at:"未知（样例未提供）" },
+    { id:4, title:"团队周会纪要与待办同步", category:"协作", status:"已完成", priority:"中", assignee:"我", plan_date:"2026-12-03", note:"已同步至群公告", created_at:"未知（样例未提供）" },
+    { id:5, title:"优化产品首页转化率方案", category:"产品", status:"待处理", priority:"中", assignee:"阿哲", plan_date:"2026-12-06", note:"下周评审", created_at:"未知（样例未提供）" }
+  ];
+
+  function kpiHtml(label, val, cls, src, rule, time, badgeTxt, badgeCls){
+    return '<div class="kpi">' +
+      '<div class="kpi-label"><span>'+esc(label)+'</span>'+(badgeTxt?'<span class="badge '+(badgeCls||"")+'">'+esc(badgeTxt)+'</span>':'')+'</div>' +
+      '<div class="kpi-val '+(cls||"")+'">'+esc(val)+'</div>' +
+      '<div class="kpi-meta">来源：'+esc(src)+'<br>刷新：'+esc(rule)+' · 时间：'+esc(time)+'</div>' +
+    '</div>';
+  }
+
+  function renderOverview(){
+    var html = '';
+    // A 版模块 4: 6 KPIs
+    html += '<section class="kpis">';
+    html += kpiHtml("全部事项（实时）", "未知", "", "work_items 只读源（未接线；测试样例含 5 条）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("待处理（实时）", "未知", "", "work_items status 聚合（测试样例：2）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("进行中（实时）", "未知", "", "work_items status 聚合（测试样例：1）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("已完成（实时）", "未知", "", "work_items status 聚合（测试样例：2）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("高优先级（实时）", "未知", "", "work_items priority 聚合（测试样例：2）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("今日到期（实时）", "未知", "", "work_items plan_date 聚合（测试样例：2）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += '</section>';
+
+    html += '<div class="content-grid">';
+    // 左列：A10 -> 7 映射表
+    html += '<section class="panel"><div class="panel-title"><div><h2>A 版 10 模块 → 工作台 7 模块映射表与依据</h2><div class="sub">替换旧 9→7 映射 · 基准：'+esc(SPECIMEN_A_SRC)+'（'+SPECIMEN_A_TIME+'）</div></div><span class="badge green">A10 → 7 全覆盖</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>#</th><th>A 版模块</th><th>位置</th><th>映射至工作台 7 模块</th><th>映射依据</th></tr></thead><tbody>';
+    A10_MAPPING.forEach(function(m){
+      html += '<tr><td>'+m.idx+'</td><td><code>'+esc(m.mod)+'</code><div style="font-size:10.5px;color:var(--muted)">'+esc(m.name)+'</div></td><td>'+esc(m.pos)+'</td><td><span class="badge green">'+esc(m.target)+'</span></td><td>'+esc(m.basis)+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+
+    // 右列：承接 A 版模块 8（今日事项概览 SVG）+ 7 模块状态速览
+    html += '<div class="side-stack">';
+    html += '<section class="panel"><div class="panel-title"><div><h2>今日事项概览（A 版趋势位）</h2><div class="sub">近 7 日分布 · 实时数据未接线</div></div><span class="badge amber">未知</span></div>';
+    html += '<svg class="trend-svg" viewBox="0 0 280 74" aria-label="未接线占位趋势"><line x1="0" y1="20" x2="280" y2="20" stroke="rgba(255,255,255,.06)"/><line x1="0" y1="46" x2="280" y2="46" stroke="rgba(255,255,255,.06)"/><line x1="0" y1="68" x2="280" y2="68" stroke="rgba(255,255,255,.06)"/><line x1="10" y1="54" x2="270" y2="54" stroke="#f2b53b" stroke-dasharray="4 4" stroke-width="1.5"/></svg>';
+    html += '<div class="kpi-meta">近 7 日事项：<b>未知</b> · 完成率：<b>未知</b><br>来源：待步骤 4 接入 work_items 只读聚合 · 刷新：未接线 · 时间：'+esc(checkedAt)+'</div></section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>工作台 7 模块接线态</h2><div class="sub">v2 为零接口原型，步骤 4 再逐项接线</div></div><span class="badge blue">7 / 7</span></div>';
+    html += '<div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px">';
+    MODULES.forEach(function(m){
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line)"><span>'+m.num+'. '+esc(m.name)+'</span><span class="badge amber">未接线 · 标未知</span></div>';
+    });
+    html += '</div></section>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderAgents(){
+    var html = '<div class="banner warn"><span><b>本地演示，未连接 AI：</b>承接 A 版 <code>aiPanel</code> 与 <code>cloud-card</code> 结构口径；v2 严守零外部网络请求，不调用大模型接口。</span><span class="badge amber">零 AI 调用</span></div>';
+    html += '<section class="kpis">';
+    html += kpiHtml("可用模型数（A 版 cloud-card）", "未知", "", "WorkBuddy Cloud 模型列表（v2 未接线）", "步骤 4 接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("Muse（总指挥 / 验收官）", "未知", "", "Muse 只读状态接口（待接入）", "每 5 分钟轮询", checkedAt, "总指挥", "purple");
+    html += kpiHtml("WorkBuddy（设计标本方）", "未知", "", "WorkBuddy 只读状态接口（待接入）", "每 5 分钟轮询", checkedAt, "标本方", "blue");
+    html += kpiHtml("Antigravity（原型开发）", "未知", "", "Antigravity 本地状态探针（待接入）", "每 5 分钟轮询", checkedAt, "开发方", "green");
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>A 版 aiPanel（AI 指挥中心）字段与角色口径</h2><div class="sub">来源：'+esc(SPECIMEN_A_SRC)+' · 时间：'+SPECIMEN_A_TIME+'</div></div><span class="badge amber">本地演示，未连接 AI</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>A 版控件/字段</th><th>职责说明</th><th>v2 当前状态</th><th>来源</th><th>更新时间</th></tr></thead><tbody>';
+    var rows = [
+      ["modelSelect", "模型选择下拉框（免密钥模型列表）", "未知（未连接）", SPECIMEN_A_SRC, SPECIMEN_A_TIME],
+      ["roleRow（5 角色）", "综合助手 / 总结规划 / 研究策划 / 方案审核 / 数据分析", "角色口径已对齐", SPECIMEN_A_SRC, SPECIMEN_A_TIME],
+      ["aiQuick（3 快捷问句）", "总结今日重点 / 排优先级 / 生成周复盘", "口径已登记（未触发）", SPECIMEN_A_SRC, SPECIMEN_A_TIME],
+      ["stream / AbortController", "system 首消息 + stream:true 流式响应与停止控制", "接口分离（adapter 占位）", SPECIMEN_A_SRC, SPECIMEN_A_TIME],
+      ["quota / 5h & 周额度", "多 Agent 剩余额度监控", "未知（待步骤 4 接线）", "Issue #3 信息架构", checkedAt]
+    ];
+    rows.forEach(function(r){
+      html += '<tr><td><code>'+esc(r[0])+'</code></td><td>'+esc(r[1])+'</td><td><span class="badge amber">'+esc(r[2])+'</span></td><td>'+esc(r[3])+'</td><td>'+esc(r[4])+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderQueue(){
+    var html = '<div class="banner warn"><span><b>数据口径声明：</b>下方 5 条事项为 <b>样例/测试数据（非实时）</b>，来源：<code>WorkBuddy 回执 7419962643</code>（<code>'+SPECIMEN_A_TIME+'</code>）；<code>category</code> 已统一采用 A 版 6 枚举（工作/经营/客户/数据/协作/产品），实时指标仍标「未知」。</span><span class="badge amber">样例/测试数据</span></div>';
+
+    var filtered = SAMPLE_ITEMS.filter(function(x){
+      if(qFilter.status !== "全部" && x.status !== qFilter.status) return false;
+      if(qFilter.category !== "全部" && x.category !== qFilter.category) return false;
+      if(qFilter.priority !== "全部" && x.priority !== qFilter.priority) return false;
+      if(qFilter.search){
+        var s = qFilter.search.toLowerCase();
+        var hay = (x.title + " " + x.category + " " + x.assignee + " " + x.note).toLowerCase();
+        if(hay.indexOf(s) === -1) return false;
+      }
+      return true;
+    });
+
+    html += '<div class="content-grid">';
+    // 左列：A 版 boardPanel 视觉与筛选
+    html += '<section class="panel"><div class="panel-title"><div><h2>3. 任务队列（对齐 A 版 boardPanel · 6 枚举筛选）</h2><div class="sub">仅对 5 条测试样例做本地筛选，零云接口调用</div></div><button class="btn primary" type="button" id="openModalBtn">＋ 查看新建字段规范</button></div>';
+    html += '<div class="filter-bar">' +
+      '<select id="fStatus"><option value="全部">状态：全部</option><option value="待处理">待处理</option><option value="进行中">进行中</option><option value="已完成">已完成</option></select>' +
+      '<select id="fCat"><option value="全部">类别(A版6枚举)：全部</option>' + A_CATEGORIES.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join("") + '</select>' +
+      '<select id="fPri"><option value="全部">优先级：全部</option><option value="高">高</option><option value="中">中</option><option value="低">低</option></select>' +
+      '<input id="fSearch" type="search" value="'+esc(qFilter.search)+'" placeholder="搜索标题、负责人或备注…">' +
+    '</div>';
+
+    if(!filtered.length){
+      html += '<div class="state-box"><b>当前筛选无匹配样例</b>（注：A 版「工作」类在 5 条测试样例中暂无记录，可切换“全部”查看）</div>';
+    }else{
+      html += '<div class="card-grid">';
+      filtered.forEach(function(x){
+        var priCls = x.priority==="高"?"pri-high":(x.priority==="中"?"pri-mid":"pri-low");
+        var doneCls = x.status==="已完成"?" is-done":"";
+        var stBadge = x.status==="已完成"?"green":(x.status==="进行中"?"blue":"amber");
+        var prBadge = x.priority==="高"?"red":(x.priority==="中"?"amber":"blue");
+        html += '<article class="item-card '+priCls+doneCls+'">' +
+          '<div class="card-tags"><span class="badge green">'+esc(x.category)+'</span><span class="badge '+stBadge+'">'+esc(x.status)+'</span><span class="badge '+prBadge+'">'+esc(x.priority)+'</span><span class="badge blue">样例</span></div>' +
+          '<div class="card-title">#'+x.id+' '+esc(x.title)+'</div>' +
+          '<div class="card-note">'+esc(x.note)+'</div>' +
+          '<div class="card-foot"><span>'+esc(x.assignee)+' · '+esc(x.plan_date)+'</span><span>非实时 · 7419962643</span></div>' +
+        '</article>';
+      });
+      html += '</div>';
+    }
+    html += '</section>';
+
+    // 右列：A 版模块 7（今日任务面板）
+    html += '<div class="side-stack"><section class="panel"><div class="panel-title"><div><h2>今日任务面板（A 版口径）</h2><div class="sub">按 plan_date 聚焦今日到期</div></div><span class="badge amber">实时：未知</span></div>';
+    html += '<div class="state-box"><b>实时今日到期任务：未知</b>未接入云端 work_items；测试样例中 <code>plan_date = 2026-12-04</code> 共 2 条（#1、#2，仅作字段验证，非实时）。</div>';
+    html += '<div class="kpi-meta" style="margin-top:8px">来源：待步骤 4 接入 work_items 只读源 · 刷新：未接线 · 时间：'+esc(checkedAt)+'</div></section></div>';
+    html += '</div>';
+
+    // 字段对齐追溯表（A 版 9 字段 + C 版枚举差异）
+    html += '<section class="panel"><div class="panel-title"><div><h2>A 版 work_items 9 字段口径与 C 版差异对照</h2><div class="sub">category 枚举已统一采用 A 版 6 类（工作/经营/客户/数据/协作/产品），并显式标注 C 版差异</div></div><span class="badge green">9 字段统一口径</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>字段名（A 版 9）</th><th>类型</th><th>A 版统一口径 / 枚举</th><th>C 版资料库差异说明</th><th>来源</th></tr></thead><tbody>';
+    A_FIELDS.forEach(function(f){
+      html += '<tr><td><code>'+esc(f.field)+'</code></td><td>'+esc(f.type)+'</td><td><b>'+esc(f.enumSpec)+'</b></td><td>'+esc(f.cDiff)+'</td><td>'+esc(f.src)+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderWechat(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("运行模式", "未知（目标 TEST_ONLY）", "", "微信客服只读网关（待步骤 4 接入）", "计划每 1 分钟轮询", checkedAt, "安全边界", "amber");
+    html += kpiHtml("待回复会话数", "未知", "", "微信客服会话队列（待接入）", "计划每 1 分钟轮询", checkedAt, "未接线", "amber");
+    html += kpiHtml("今日 AI 辅助回复", "未知", "", "微信客服审计日志（待接入）", "计划每 5 分钟汇总", checkedAt, "未接线", "amber");
+    html += kpiHtml("触发人工接管数", "未知", "", "敏感词/客诉风控队列（待接入）", "实时事件推送", checkedAt, "需人工", "red");
+    html += '</section>';
+    html += '<section class="panel"><div class="panel-title"><div><h2>4. 微信客服（工作台 7 模块扩展项）</h2><div class="sub">A 版标本未包含此模块；严格遵守 TEST_ONLY 与禁止上传客户隐私边界</div></div><span class="badge amber">未接线</span></div><div class="state-box"><b>暂无已验证只读会话数据（未知）</b>v2 不接入真实微信网关，待步骤 4 单独按 TEST_ONLY 验收。</div></section>';
+    return html;
+  }
+
+  function renderKB(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("已收录商品 / SKU 数", "未知", "", "商品知识库只读表（待接入）", "变更触发同步", checkedAt, "未接线", "amber");
+    html += kpiHtml("标准 FAQ 条目数", "未知", "", "商品 FAQ 库（待接入）", "变更触发同步", checkedAt, "未接线", "amber");
+    html += kpiHtml("话术检索命中率", "未知", "", "检索日志（待接入）", "每日 00:00 汇总", checkedAt, "未接线", "amber");
+    html += '</section>';
+    html += '<section class="panel"><div class="panel-title"><div><h2>5. 商品知识库（工作台 7 模块扩展项）</h2><div class="sub">A 版标本未包含此模块；严禁在原型中虚构商品价格与库存数字</div></div><span class="badge amber">未接线</span></div><div class="state-box"><b>商品知识库尚未接入真实数据（未知）</b>待步骤 4 或后续阶段接入只读表后展示。</div></section>';
+    return html;
+  }
+
+  function renderAssets(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("仓库实时归档数", "未知", "", "GitHub 归档清单（v2 不调实时 API）", "步骤 4 只读接线", checkedAt, "未接线", "amber");
+    html += kpiHtml("WorkBuddy 标本截图归档", "7 份（静态登记）", "sample", "分支 workbuddy/specimen-v1（提交 "+SPECIMEN_SHOT_COMMIT.slice(0,7)+"）", "Muse 验收 7420115780", "2026-12-04T18:14:14Z", "已验收", "green");
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>6. 资产归档 · 标本 A/B/C 与原型版本索引</h2><div class="sub">不含任何密钥与隐私；清晰区分主标本 A、参考版 B、早期资料库版 C</div></div><span class="badge blue">静态归档索引</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>资产 / 版本</th><th>定位</th><th>归档位置 / 提交号</th><th>状态</th><th>来源与时间</th></tr></thead><tbody>';
+    html += '<tr><td><b>标本 A（线上发布版）</b></td><td>v2 主标本（650 行，10 模块）</td><td><code>workbuddy/specimen-v1/workbuddy-specimen/</code>（<code>3f524a4</code>）</td><td><span class="badge green">已验收</span></td><td>WorkBuddy 7420090454 / Muse 7420115780 · 2026-12-04T18:14:14Z</td></tr>';
+    html += '<tr><td><b>标本 B（本地扩展版）</b></td><td>增量参考（1561 行，五视图/记忆/规则，不在 v2 并入）</td><td><code>B-local-overview.png</code> 等（同分支）</td><td><span class="badge blue">增量参考</span></td><td>Muse 指令 7420043609 · 2026-12-04T18:11:15Z</td></tr>';
+    html += '<tr><td><b>标本 C（资料库版）</b></td><td>早期独立页面（1036 行，枚举差异对照）</td><td><code>C-library-home.png</code>（同分支）</td><td><span class="badge">差异对照</span></td><td>WorkBuddy 7419962643 · 2026-12-04T18:07:58Z</td></tr>';
+    html += '<tr><td><b>Antigravity v0 / v1</b></td><td>历史原型（v0 PR #4 / v1 旧 9→7 PR #5）</td><td>PR #4 (<code>248e10c</code>) / PR #5 (<code>8315991</code>)</td><td><span class="badge green">已验收未合并</span></td><td>Muse 7418723928 / 7419949942</td></tr>';
+    html += '<tr><td><b>Antigravity v2（本页）</b></td><td>A 版 10→7 主标本对齐版</td><td>分支 <code>antigravity/workbench-v2</code></td><td><span class="badge blue">待验收</span></td><td>Antigravity 构建 · '+esc(checkedAt)+'</td></tr>';
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderDecisions(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("待主人审批实时总数", "未知", "", "PR / 发布 / 付款 / 权限队列（v2 未接实时 API）", "事件触发刷新", checkedAt, "未接线", "amber");
+    html += kpiHtml("已登记待批 PR（静态）", "PR #4 / PR #5 / v2 PR", "sample", "Issue #3 验收记录（均未合并）", "人工确认更新", "2026-12-04T18:14:14Z", "需主人批准", "red");
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>7. 待决策（主人强审批红线队列）</h2><div class="sub">承接 A 版 profile 主人身份 · 合并、发布、付款、改权限必须主人批准</div></div><span class="badge red">强审批边界</span></div>';
+    html += '<div class="grid-2">';
+    var gates = [
+      ["代码合并（PR #4 / PR #5 / v2 PR）", "所有 PR 均保持 open 未合并状态，必须由主人批准后方可合并。"],
+      ["线上发布（WorkBuddy Deploy）", "推送到线上域名须由主人确认，不擅自触发发布。"],
+      ["资金付款 / 额度充值", "任何付费与充值操作严禁 Agent 代执行。"],
+      ["凭据与权限变更", "不上传密钥与客户隐私；修改数据库权限或仓库配置须主人审批。"]
+    ];
+    gates.forEach(function(g){
+      html += '<div class="decision-card"><div><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p style="margin-top:6px;font-size:10.5px;color:#9eb0a6">来源：Issue #3 边界条款 · 核验时间：'+esc(checkedAt)+'</p></div><span class="badge amber">需主人批准</span></div>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  function bindDynamic(){
+    var fs = document.getElementById("fStatus");
+    if(fs){
+      var fc = document.getElementById("fCat"), fp = document.getElementById("fPri"), fi = document.getElementById("fSearch");
+      fs.value = qFilter.status; fc.value = qFilter.category; fp.value = qFilter.priority;
+      fs.onchange = function(){ qFilter.status = fs.value; render(); };
+      fc.onchange = function(){ qFilter.category = fc.value; render(); };
+      fp.onchange = function(){ qFilter.priority = fp.value; render(); };
+      fi.oninput = function(){ qFilter.search = fi.value.trim(); render(); };
+    }
+    var om = document.getElementById("openModalBtn");
+    if(om) om.onclick = function(){ document.getElementById("addModal").hidden = false; };
+  }
+
+  function render(){
+    var mod = MODULES.find(function(m){ return m.id === currentTab; }) || MODULES[0];
+    document.getElementById("pageTitle").textContent = mod.num + ". " + mod.name + " · AI 战略工作台（原型 v2）";
+    document.getElementById("pageSub").textContent = mod.desc;
+    document.getElementById("checkedAtBadge").textContent = "本地核验时间：" + checkedAt;
+    document.getElementById("globalErrorBanner").hidden = (viewMode !== "error");
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(el){
+      el.classList.toggle("active", el.getAttribute("data-tab") === currentTab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#stateSwitcher button"), function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === viewMode);
+    });
+
+    var root = document.getElementById("viewRoot");
+    if(viewMode === "empty"){
+      root.innerHTML = '<div class="panel"><div class="state-box"><b>'+esc(mod.name)+' · 空状态（Empty State）</b>当前无记录或筛选结果为空；系统绝不填充虚假实时数据。</div></div>';
+      return;
+    }
+    if(viewMode === "error"){
+      root.innerHTML = '<div class="panel"><div class="state-box err"><b>'+esc(mod.name)+' · 错误状态（Error State）</b>模拟无权限 / 额度受限（quota）/ 网关超时降级态，实时指标保持「未知」。</div></div>';
+      return;
+    }
+
+    var map = { overview:renderOverview, agents:renderAgents, queue:renderQueue, wechat:renderWechat, kb:renderKB, assets:renderAssets, decisions:renderDecisions };
+    root.innerHTML = (map[currentTab] || renderOverview)();
+    bindDynamic();
+  }
+
+  document.getElementById("navList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tab]"); if(b){ currentTab = b.getAttribute("data-tab"); render(); }
+  });
+  document.getElementById("topTabs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tab]"); if(b){ currentTab = b.getAttribute("data-tab"); render(); }
+  });
+  document.getElementById("stateSwitcher").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(b){ viewMode = b.getAttribute("data-mode"); render(); }
+  });
+  document.getElementById("recoverNormalBtn").onclick = function(){ viewMode = "normal"; render(); };
+  document.getElementById("localRefreshBtn").onclick = function(){ checkedAt = formatNow(); render(); };
+  document.getElementById("closeModalBtn").onclick = function(){ document.getElementById("addModal").hidden = true; };
+  document.getElementById("addModal").onclick = function(e){ if(e.target === this) this.hidden = true; };
+
+  render();
+})();
+</script>
+</body>
+</html>
