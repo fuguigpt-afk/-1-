@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 战略工作台 · v4（Apple 极简决策台 × 真实只读接线）</title>
+<style>
+  :root{
+    --bg:#ffffff;
+    --tile:#f5f5f7;
+    --tile-2:#ececef;
+    --card-inner:#ffffff;
+    --ink:#1d1d1f;
+    --ink-2:#6e6e73;
+    --ink-3:#86868b;
+    --line:#d2d2d7;
+    --blue:#0071e3;
+    --blue-dark:#0062c4;
+    --green:#34c759;
+    --orange:#ff9500;
+    --red:#ff3b30;
+    --radius:18px;
+    --nav-bg:rgba(255,255,255,.82);
+    --cmd-grad:linear-gradient(to top,#ffffff 55%,rgba(255,255,255,0));
+    --hairline:rgba(0,0,0,.055);
+  }
+  [data-theme="dark"]{
+    --bg:#0a0f0d;
+    --tile:#111a16;
+    --tile-2:#17231e;
+    --card-inner:#16211c;
+    --ink:#e8f2ec;
+    --ink-2:#9fb0a6;
+    --ink-3:#72857b;
+    --line:#23322b;
+    --blue:#39d98a;
+    --blue-dark:#2bc177;
+    --nav-bg:rgba(10,15,13,.84);
+    --cmd-grad:linear-gradient(to top,#0a0f0d 55%,rgba(10,15,13,0));
+    --hairline:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+    font-size:14px;line-height:1.47;letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:108px;
+    transition:background .2s,color .2s;
+  }
+  .wrap{max-width:1420px;margin:0 auto;padding:0 24px 40px}
+
+  /* ================= 顶栏 ================= */
+  .nav{
+    position:sticky;top:0;z-index:30;
+    background:var(--nav-bg);
+    backdrop-filter:saturate(180%) blur(20px);
+    -webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-in{max-width:1420px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:11px}
+  .mark{width:28px;height:28px;border-radius:8px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:13px;font-weight:700;flex:0 0 auto}
+  .nav h1{font-size:17px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+  .nav .sep{width:1px;height:16px;background:var(--line)}
+  .nav .sub{font-size:12px;color:var(--ink-2);white-space:nowrap}
+  .nav .spacer{flex:1}
+
+  /* ⌘K 搜索 */
+  .search{position:relative;width:290px;flex:0 1 290px}
+  .search input{
+    width:100%;height:36px;border-radius:980px;border:1px solid transparent;
+    background:var(--tile);padding:0 58px 0 34px;
+    font:inherit;font-size:13px;color:var(--ink);outline:none;
+    transition:background .2s,border-color .2s,box-shadow .2s;
+  }
+  .search input::placeholder{color:var(--ink-3)}
+  .search input:focus{background:var(--card-inner);border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.14)}
+  .search .ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--ink-3);pointer-events:none;display:flex}
+  .search .hint{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--ink-3);background:var(--card-inner);border-radius:5px;padding:1px 6px;pointer-events:none}
+
+  /* 录入菜单 */
+  .entry{position:relative;flex:0 0 auto}
+  .entry-btn{
+    font:inherit;font-size:13px;font-weight:550;height:36px;
+    padding:0 15px;border-radius:980px;border:0;
+    background:var(--blue);color:#fff;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;
+    transition:background .2s,transform .1s;
+  }
+  [data-theme="dark"] .entry-btn{color:#061a10}
+  .entry-btn:hover{background:var(--blue-dark)}
+  .entry-btn:active{transform:scale(.97)}
+  .entry-menu{
+    position:absolute;right:0;top:calc(100% + 10px);
+    background:var(--card-inner);border:1px solid var(--line);border-radius:16px;min-width:220px;padding:6px;
+    box-shadow:0 14px 44px rgba(0,0,0,.16);
+    opacity:0;visibility:hidden;transform:translateY(-6px);
+    transition:all .18s cubic-bezier(.2,.8,.3,1);
+    z-index:50;
+  }
+  .entry.open .entry-menu{opacity:1;visibility:visible;transform:translateY(0)}
+  .entry-menu button{
+    display:flex;align-items:center;gap:10px;width:100%;
+    font:inherit;font-size:13px;text-align:left;
+    background:transparent;border:0;border-radius:11px;
+    padding:9px 10px;cursor:pointer;color:var(--ink);
+  }
+  .entry-menu button:hover{background:var(--tile)}
+  .entry-menu .k{margin-left:auto;font-size:11px;color:var(--ink-3)}
+  .entry-menu .ic{width:22px;text-align:center;font-size:13px;color:var(--ink-2);font-weight:600}
+
+  .pill-btn{
+    font:inherit;font-size:12px;font-weight:550;height:34px;padding:0 12px;
+    border-radius:980px;border:1px solid var(--line);background:var(--card-inner);color:var(--ink);
+    cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;
+  }
+  .pill-btn:hover{border-color:var(--blue);color:var(--blue)}
+  .nav .date{font-size:12px;color:var(--ink-2);text-align:right;white-space:nowrap;margin-left:2px}
+  .nav .date b{display:block;color:var(--ink);font-weight:600;font-size:12px}
+
+  /* ================= Hero ================= */
+  .hero{padding:34px 0 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .hero h2{font-size:38px;font-weight:650;letter-spacing:-.035em;line-height:1.1}
+  .hero p{font-size:15px;color:var(--ink-2);margin-top:8px}
+  .hero-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--tile);border-radius:980px;padding:3px;gap:2px}
+  .seg button{font:inherit;font-size:12px;font-weight:550;height:30px;padding:0 12px;border-radius:980px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
+  .seg button.active{background:var(--card-inner);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+
+  .banner{padding:11px 16px;border-radius:14px;margin-bottom:14px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .banner.info{background:var(--tile);color:var(--ink-2)}
+  .banner.err{background:rgba(255,59,48,.1);color:var(--red);border:1px solid rgba(255,59,48,.25)}
+
+  /* ================= 6 KPI ================= */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+  .kpi{background:var(--tile);border-radius:var(--radius);padding:18px 16px 15px;transition:transform .25s cubic-bezier(.2,.8,.3,1),background .2s;cursor:default}
+  .kpi:hover{transform:translateY(-2px);background:var(--tile-2)}
+  .kpi .lab{font-size:12px;color:var(--ink-2);white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .kpi .val{font-size:30px;font-weight:650;letter-spacing:-.035em;line-height:1.15;margin-top:8px;font-variant-numeric:tabular-nums}
+  .kpi .val.unknown{color:var(--orange);font-size:24px}
+  .kpi .val small{font-size:13px;font-weight:400;color:var(--ink-3);margin-left:3px}
+  .kpi .sub{font-size:11px;color:var(--ink-3);margin-top:6px;line-height:1.35}
+  .kpi.alert .val{color:var(--red)}
+  .kpi.alert .lab span::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:middle}
+
+  /* ================= 三栏栅格 ================= */
+  .grid{display:grid;grid-template-columns:1fr 1.52fr 1fr;gap:12px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--tile);border-radius:var(--radius);overflow:hidden}
+  .card-h{display:flex;align-items:baseline;gap:8px;padding:17px 18px 11px}
+  .card-h h3{font-size:15px;font-weight:650;letter-spacing:-.02em}
+  .card-h .count{font-size:12px;color:var(--ink-3)}
+  .card-h .more{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+  .card-b{padding:0 10px 10px}
+
+  /* ================= 待决策 ================= */
+  .todo{display:flex;align-items:center;gap:13px;background:var(--card-inner);border-radius:14px;padding:14px 15px;margin-bottom:8px;transition:box-shadow .22s,transform .22s}
+  .todo:hover{box-shadow:0 4px 18px rgba(0,0,0,.07);transform:translateY(-1px)}
+  .todo:last-child{margin-bottom:0}
+  .todo .ic{width:34px;height:34px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;font-size:14px;font-weight:650;background:var(--tile);color:var(--ink)}
+  .todo .tx{flex:1;min-width:0}
+  .todo .title{font-size:13.5px;font-weight:650;letter-spacing:-.015em}
+  .todo .meta{display:flex;align-items:center;gap:7px;margin-top:4px;flex-wrap:wrap}
+  .todo .meta em{font-style:normal;font-size:11.5px;color:var(--ink-3)}
+
+  .tag{font-size:10.5px;font-weight:550;padding:2px 8px;border-radius:980px;background:var(--tile-2);color:var(--ink-2);white-space:nowrap}
+  .tag.red{background:rgba(255,59,48,.12);color:var(--red)}
+  .tag.blue{background:rgba(0,113,227,.12);color:var(--blue)}
+  .tag.green{background:rgba(52,199,89,.14);color:#248a3d}
+  [data-theme="dark"] .tag.green{color:#39d98a}
+  .tag.orange{background:rgba(255,149,0,.14);color:#b26a00}
+  [data-theme="dark"] .tag.orange{color:#f2b53b}
+
+  .btn{font:inherit;font-size:12.5px;font-weight:550;padding:7px 16px;border-radius:980px;border:0;background:var(--blue);color:#fff;cursor:pointer;transition:background .2s,transform .1s;white-space:nowrap;flex:0 0 auto;text-decoration:none}
+  [data-theme="dark"] .btn{color:#061a10}
+  .btn:hover{background:var(--blue-dark)}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:transparent;color:var(--blue);border:1px solid var(--line)}
+  .btn.ghost:hover{background:rgba(0,113,227,.07)}
+  .btn.sm{font-size:11.5px;padding:5px 12px}
+
+  /* ================= AI 客服 ================= */
+  .cs{display:flex;gap:10px;padding:11px 10px;border-radius:12px}
+  .cs:hover{background:var(--card-inner)}
+  .cs + .cs{border-top:1px solid var(--hairline)}
+  .cs .av{width:32px;height:32px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:12px;font-weight:600;background:var(--card-inner);color:var(--ink-2)}
+  .cs .av.hot{background:rgba(255,59,48,.12);color:var(--red)}
+  .cs .av.ok{background:rgba(52,199,89,.14);color:#248a3d}
+  .cs .tx{flex:1;min-width:0}
+  .cs .nm{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cs .msg{font-size:12px;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cs .st{font-size:11px;color:var(--ink-3);white-space:nowrap;align-self:center}
+  .quick{padding:6px 10px 10px;display:flex;gap:6px}
+  .quick input{
+    flex:1;height:34px;border-radius:980px;border:1px solid var(--line);
+    background:var(--card-inner);color:var(--ink);padding:0 14px;font:inherit;font-size:12.5px;outline:none;
+  }
+  .quick input:focus{border-color:var(--blue)}
+  .quick button{width:34px;height:34px;border-radius:50%;border:0;background:var(--blue);color:#fff;font-size:15px;cursor:pointer;flex:0 0 auto}
+  [data-theme="dark"] .quick button{color:#061a10}
+
+  /* ================= 列表行 / 值班 / 车源与资产 ================= */
+  .row{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:12px;text-decoration:none;color:inherit}
+  .row:hover{background:var(--card-inner)}
+  .row + .row{border-top:1px solid var(--hairline)}
+  .av{width:32px;height:32px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-size:12px;font-weight:650;background:var(--card-inner);color:var(--ink-2)}
+  .row .tx{flex:1;min-width:0}
+  .row .who{font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .row .need{font-size:11.5px;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .row .right{margin-left:auto;text-align:right;white-space:nowrap;font-size:11px;color:var(--ink-3)}
+  .row .right b{display:block;font-size:12px;font-weight:600;color:var(--ink)}
+
+  .ag{display:flex;align-items:center;gap:10px;padding:10px}
+  .ag + .ag{border-top:1px solid var(--hairline)}
+  .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+  .dot.on{background:var(--green)} .dot.wait{background:var(--orange)} .dot.off{background:var(--red)}
+  .ag .n{font-size:13px;font-weight:600}
+  .ag .s{font-size:11px;color:var(--ink-3);margin-top:1px}
+  .ag .st{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+
+  .car{padding:12px 10px}
+  .car + .car{border-top:1px solid var(--hairline)}
+  .car .top{display:flex;align-items:baseline;gap:8px}
+  .car .nm{font-size:13px;font-weight:600}
+  .car .pr{margin-left:auto;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+  .car .bot{display:flex;gap:8px;margin-top:3px;font-size:11px;color:var(--ink-3);flex-wrap:wrap}
+  .bar{height:4px;border-radius:2px;background:var(--hairline);margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:2px;background:var(--green)}
+  .bar i.warn{background:var(--orange)} .bar i.danger{background:var(--red)}
+
+  .alert{display:flex;gap:10px;padding:10px;font-size:12px;line-height:1.45;color:var(--ink-2)}
+  .alert + .alert{border-top:1px solid var(--hairline)}
+  .alert b{color:var(--ink);font-weight:600}
+  .alert .mark-dot{width:6px;height:6px;border-radius:50%;background:var(--orange);flex:0 0 auto;margin-top:7px}
+  .alert .mark-dot.r{background:var(--red)}
+
+  .ch{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:13px}
+  .ch + .ch{border-top:1px solid var(--hairline)}
+  .ch .nm{color:var(--ink-2)}
+  .ch .v{margin-left:auto;font-variant-numeric:tabular-nums;font-size:12.5px}
+  .ch .v b{font-weight:600;color:var(--orange)}
+  .ch .v em{font-style:normal;color:var(--ink-3);margin-left:6px;font-size:11px}
+
+  .foot-meta{padding:8px 14px 12px;font-size:11px;color:var(--ink-3);border-top:1px solid var(--hairline)}
+
+  .state-box{padding:36px 20px;text-align:center;background:var(--tile);border-radius:var(--radius);color:var(--ink-2)}
+  .state-box b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+
+  /* 录入轻弹层 */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.42);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal-card{width:100%;max-width:420px;background:var(--card-inner);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.22)}
+  .modal-card h3{font-size:16px;margin-bottom:12px}
+  .modal-card label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:10px}
+  .modal-card input,.modal-card select{width:100%;height:38px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--tile);color:var(--ink);padding:0 11px;font:inherit;font-size:13px}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+  /* ================= 底部悬浮命令栏 ================= */
+  .cmdbar{position:fixed;left:0;right:0;bottom:0;z-index:40;padding:16px 24px 18px;background:var(--cmd-grad);pointer-events:none}
+  .cmd-in{max-width:820px;margin:0 auto;pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--card-inner);border:1px solid var(--line);border-radius:980px;padding:7px 8px 7px 20px;box-shadow:0 8px 34px rgba(0,0,0,.11);transition:border-color .2s,box-shadow .2s}
+  .cmd-in:focus-within{border-color:var(--blue);box-shadow:0 8px 34px rgba(0,113,227,.18)}
+  .cmd-in .spark{color:var(--blue);font-size:15px;flex:0 0 auto}
+  .cmd-in input{flex:1;border:0;outline:none;font:inherit;font-size:14px;background:transparent;color:var(--ink);min-width:0}
+  .cmd-in input::placeholder{color:var(--ink-3)}
+  .cmd-in .send{width:34px;height:34px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;font-size:15px;flex:0 0 auto}
+  [data-theme="dark"] .cmd-in .send{color:#061a10}
+  .cmd-hint{max-width:820px;margin:7px auto 0;text-align:center;font-size:11px;color:var(--ink-3);pointer-events:none}
+
+  .toast{position:fixed;left:50%;bottom:112px;transform:translate(-50%,10px);background:rgba(29,29,31,.94);color:#fff;font-size:13px;padding:10px 18px;border-radius:980px;opacity:0;transition:all .25s;pointer-events:none;z-index:70}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:1240px){
+    .nav .sub,.nav .sep{display:none}
+    .search{width:220px;flex:0 1 220px}
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .grid{grid-template-columns:1fr 1fr}
+    .grid .col:nth-child(3){grid-column:1/-1;flex-direction:row}
+    .grid .col:nth-child(3) .card{flex:1;min-width:0}
+  }
+  @media (max-width:820px){
+    .wrap{padding:0 16px 40px}
+    .nav-in{padding:8px 16px;gap:8px;height:auto;flex-wrap:wrap}
+    .search{width:100%;flex:1 1 100%;order:5}
+    .nav .spacer,.nav .date{display:none}
+    .hero{padding:24px 0 18px}
+    .hero h2{font-size:28px}
+    .kpis{grid-template-columns:repeat(2,1fr);gap:10px}
+    .kpi .val{font-size:24px}
+    .grid{grid-template-columns:1fr}
+    .grid .col:nth-child(2){order:1}
+    .grid .col:nth-child(1){order:2}
+    .grid .col:nth-child(3){order:3;flex-direction:column}
+    .todo{flex-wrap:wrap}
+    .todo .btn{width:100%;margin-top:8px}
+    .cmd-hint{display:none}
+  }
+</style>
+</head>
+<body>
+<!-- ============ 顶栏 ============ -->
+<div class="nav">
+  <div class="nav-in">
+    <div class="mark">AI</div>
+    <h1>AI 战略工作台</h1>
+    <span class="sep"></span>
+    <span class="sub">一个人 · 三方 Agent · 只做决策</span>
+    <span class="spacer"></span>
+    <div class="search">
+      <span class="ico">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </span>
+      <input id="q" type="search" placeholder="搜索任务 / PR / 提交 / 样例事项…">
+      <span class="hint">⌘K</span>
+    </div>
+    <button class="pill-btn" id="themeBtn" type="button" title="切换浅色苹果风 / 深色控制台">☾ 深色</button>
+    <div class="entry" id="entry">
+      <button class="entry-btn" id="entryBtn" type="button">＋ 录入</button>
+      <div class="entry-menu">
+        <button data-act="记时间复盘"><span class="ic">◷</span>记一笔时间复盘<span class="k">T</span></button>
+        <button data-act="加车源/商品"><span class="ic">车</span>加一条车源/商品<span class="k">C</span></button>
+        <button data-act="加客户/线索"><span class="ic">人</span>加一个客户/线索<span class="k">P</span></button>
+        <button data-act="记支出"><span class="ic">¥</span>记一笔支出<span class="k">E</span></button>
+      </div>
+    </div>
+    <div class="date"><b id="navDate">--</b><span id="navSync">正在连接只读源…</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h2>今天，只做最关键的事。</h2>
+      <p>其余的事，Agent 已经在跑 · 实时只读拉取 GitHub（未接线经营指标严格标「未知」）。</p>
+    </div>
+    <div class="hero-tools">
+      <div class="seg" id="modeSeg">
+        <button type="button" class="active" data-mode="normal">正常态</button>
+        <button type="button" data-mode="empty">空状态</button>
+        <button type="button" data-mode="error">错误态</button>
+      </div>
+      <button class="pill-btn" id="refreshBtn" type="button">↻ 刷新只读数据</button>
+    </div>
+  </div>
+
+  <div class="banner info" id="infoBanner">
+    <span>基准：<b>v4（Apple 极简决策台 × schema-v3.0 真实只读接线）</b> · 仅调用公开只读 GitHub API，绝不伪造实时经营数字。</span>
+    <span id="lastFetchTag">最近同步：--</span>
+  </div>
+
+  <div class="banner err" id="errBanner" hidden>
+    <span id="errText">模拟错误状态：上游只读数据源异常，系统已自动降级并禁止展示伪造实时数字。</span>
+    <button class="btn sm" type="button" id="recoverBtn">恢复正常态</button>
+  </div>
+
+  <div id="stateOverride" hidden></div>
+
+  <div id="mainContent">
+    <!-- ============ 6 指标（严格来源与时间） ============ -->
+    <div class="kpis">
+      <div class="kpi alert">
+        <div class="lab"><span>待我决策</span><span class="tag red">红线</span></div>
+        <div class="val" id="kDecisions">--<small>项</small></div>
+        <div class="sub" id="kDecisionsSub">来源：GitHub Open PRs + 红线规则</div>
+      </div>
+      <div class="kpi">
+        <div class="lab"><span>实时任务单</span><span class="tag green">只读</span></div>
+        <div class="val" id="kIssues">--<small>条</small></div>
+        <div class="sub" id="kIssuesSub">来源：GitHub Public API</div>
+      </div>
+      <div class="kpi">
+        <div class="lab"><span>仓库归档分支</span><span class="tag blue">只读</span></div>
+        <div class="val" id="kBranches">--<small>个</small></div>
+        <div class="sub" id="kBranchesSub">来源：GitHub Branches API</div>
+      </div>
+      <div class="kpi">
+        <div class="lab"><span>本地复盘记录</span><span class="tag">本地</span></div>
+        <div class="val" id="kLocalLogs">0<small>条</small></div>
+        <div class="sub">通过「＋ 录入」保存在本地</div>
+      </div>
+      <div class="kpi">
+        <div class="lab"><span>本月成交 / 毛利</span><span class="tag orange">未接线</span></div>
+        <div class="val unknown">未知</div>
+        <div class="sub">待接真实财务只读表 · 不造假</div>
+      </div>
+      <div class="kpi">
+        <div class="lab"><span>在售车源 / 渠道</span><span class="tag orange">未接线</span></div>
+        <div class="val unknown">未知</div>
+        <div class="sub">待接车源/社媒只读源 · 不造假</div>
+      </div>
+    </div>
+
+    <!-- ============ 三栏决策总控台 ============ -->
+    <div class="grid">
+      <!-- ---------- 左栏：AI 客服 / AI 值班 / 需要处理 ---------- -->
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><h3>AI 客服（微信客服）</h3><span class="count">TEST_ONLY</span><span class="more">未接实时</span></div>
+          <div class="card-b">
+            <div class="cs">
+              <div class="av ok">样</div>
+              <div class="tx">
+                <div class="nm">陈先生（演示样例） <span class="tag green">TEST_ONLY</span></div>
+                <div class="msg">「明天下午能看那台凯美瑞吗？」（非实时演示）</div>
+              </div>
+              <span class="st">未接线</span>
+            </div>
+            <div class="cs">
+              <div class="av hot">样</div>
+              <div class="tx">
+                <div class="nm">刘女士（演示样例） <span class="tag red">待人工接管</span></div>
+                <div class="msg">「最低能到多少？」（非实时演示 · 隐私已脱敏）</div>
+              </div>
+              <button class="btn sm" type="button" data-toast="当前处于 TEST_ONLY 模式，未接入真实微信会话">模拟接管</button>
+            </div>
+          </div>
+          <div class="quick">
+            <input id="quickReply" type="text" placeholder="TEST_ONLY 演练回复（不外发真实消息）…">
+            <button id="quickSend" type="button" title="演练发送">↑</button>
+          </div>
+          <div class="foot-meta">实时待回复会话：<b>未知</b> · 来源：待接微信客服只读网关（严禁上传客户隐私）</div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>AI 值班（Agent 状态与额度）</h3><span class="count">三方协管</span><span class="more">真实心跳</span></div>
+          <div class="card-b" id="agentList">
+            <div class="ag"><span class="dot on"></span><div><div class="n">Antigravity · 唯一总指挥</div><div class="s">5 分钟巡检 · 负责调度/验收/合入</div></div><span class="st">在线</span></div>
+            <div class="ag"><span class="dot on"></span><div><div class="n">WorkBuddy · 资料与数据</div><div class="s">1 小时巡检 · schema-v3.0 已交付</div></div><span class="st">已验收</span></div>
+            <div class="ag"><span class="dot wait"></span><div><div class="n">Codex · 技术实现</div><div class="s">桌面端曾断连 · 额度：未知</div></div><span class="st">待恢复</span></div>
+            <div class="ag"><span class="dot off"></span><div><div class="n">Muse · 已退出本轮</div><div class="s">已交接指挥权，避免双头指挥</div></div><span class="st">停用</span></div>
+          </div>
+          <div class="foot-meta" id="agentMeta">心跳来源：Issue #10 评论时间 · 外部平台剩余额度：<b>未知</b></div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>需要处理</h3><span class="count" id="alertCount">3</span></div>
+          <div class="card-b" id="alertList">
+            <div class="alert"><span class="mark-dot"></span><span><b>业务经营数据源未接线</b>：车源库存、成交毛利、渠道播放当前均标「未知」，不伪造实时数字。</span></div>
+            <div class="alert"><span class="mark-dot r"></span><span><b>Codex 桌面端曾断连</b>：若需继续自动实现任务，请确认其切换可用模型并开启 5 分钟巡检。</span></div>
+            <div class="alert"><span class="mark-dot"></span><span><b>旧草稿 PR #9 待确认</b>：如确认已被 PR #8 覆盖，可随时通知总指挥关闭。</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ---------- 中栏：待我决策 / 实时任务队列 & 本地录入 ---------- -->
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><h3>待我决策</h3><span class="count" id="decisionCount">红线审批</span><span class="more">高危项仅主人可批</span></div>
+          <div class="card-b" id="decisionList">
+            <div class="todo">
+              <div class="ic">↑</div>
+              <div class="tx">
+                <div class="title">线上发布审批（WorkBuddy 生产域名）</div>
+                <div class="meta"><span class="tag blue">生产发布</span><em>v4 确认定稿后是否推送线上域名</em></div>
+              </div>
+              <button class="btn" type="button" data-toast="发布属强审批红线，请在对话中明确授权后执行">待批准</button>
+            </div>
+            <div class="todo">
+              <div class="ic">¥</div>
+              <div class="tx">
+                <div class="title">资金付款 / 额度充值红线</div>
+                <div class="meta"><span class="tag red">严禁代付</span><em>任何付费操作必须主人亲自完成</em></div>
+              </div>
+              <button class="btn ghost" type="button" data-toast="已锁定：严禁任何 Agent 自动执行付费">已锁定</button>
+            </div>
+            <div class="todo">
+              <div class="ic">⚡</div>
+              <div class="tx">
+                <div class="title">接入真实车源 / 微信客服只读接口</div>
+                <div class="meta"><span class="tag orange">下一步决策</span><em>当前经营与客服指标均标「未知」</em></div>
+              </div>
+              <button class="btn ghost" type="button" data-toast="需要接入时告诉我数据源类型即可建新 Issue 推进">待定</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>实时任务队列（GitHub 只读）</h3><span class="count" id="queueCount">加载中…</span><span class="more">fuguigpt-afk/-1-</span></div>
+          <div class="card-b" id="queueList">
+            <div class="row"><div class="av">…</div><div class="tx"><div class="who">正在拉取 GitHub 公开只读任务单…</div><div class="need">来源：api.github.com/repos/fuguigpt-afk/-1-</div></div></div>
+          </div>
+          <div class="foot-meta" id="queueMeta">刷新规则：页面加载与手动点击刷新 · 仅只读 GET</div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>本地随手录入 &amp; 标本样例（非实时）</h3><span class="count" id="sampleCount">5 条样例</span><span class="more">work_items 6枚举</span></div>
+          <div class="card-b" id="sampleList"></div>
+          <div class="foot-meta">上方带「样例」标签为 WorkBuddy 测试数据（非实时）；带「本地」标签为你通过「＋ 录入」新记的条目。</div>
+        </div>
+      </div>
+
+      <!-- ---------- 右栏：资产归档 & 车源/商品位 / 今日渠道 / 本月漏斗 ---------- -->
+      <div class="col">
+        <div class="card">
+          <div class="card-h"><h3>资产归档（最近真实提交）</h3><span class="count" id="commitCount">--</span><span class="more">main 分支</span></div>
+          <div class="card-b" id="commitList">
+            <div class="car"><div class="top"><span class="nm">正在拉取仓库最近提交…</span><span class="pr">--</span></div></div>
+          </div>
+          <div class="foot-meta">来源：GitHub Commits API（真实只读）</div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>商品知识库 / 车源监控位</h3><span class="count">未接线</span><span class="more">实时：未知</span></div>
+          <div class="card-b">
+            <div class="car"><div class="top"><span class="nm">演示车源位 A（非实时样例）</span><span class="pr">未知</span></div><div class="bot"><span>挂牌天数：未知</span><span>带看：未知</span><span class="tag orange">结构占位</span></div><div class="bar"><i style="width:20%"></i></div></div>
+            <div class="car"><div class="top"><span class="nm">超 30 天预警位（非实时样例）</span><span class="pr">未知</span></div><div class="bot"><span>占款与调价建议：待接真实库存</span></div><div class="bar"><i class="danger" style="width:85%"></i></div></div>
+          </div>
+          <div class="foot-meta">SKU / FAQ / 车源真实库存当前均为 <b>未知</b>，接入真实表格后自动替换。</div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>今日渠道</h3><span class="more">实时：未知</span></div>
+          <div class="card-b">
+            <div class="ch"><span class="nm">抖音</span><span class="v"><b>未知</b><em>播放 / 私信未接线</em></span></div>
+            <div class="ch"><span class="nm">小红书</span><span class="v"><b>未知</b><em>播放 / 私信未接线</em></span></div>
+            <div class="ch"><span class="nm">视频号</span><span class="v"><b>未知</b><em>播放 / 私信未接线</em></span></div>
+            <div class="ch"><span class="nm">闲鱼</span><span class="v"><b>未知</b><em>在架 / 询单未接线</em></span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h3>本月漏斗</h3><span class="more">实时：未知</span></div>
+          <div class="card-b" style="padding:0 16px 14px">
+            <div class="ch" style="padding:8px 0"><span class="nm">线索</span><span class="v"><b>未知</b></span></div>
+            <div class="ch" style="padding:8px 0"><span class="nm">有效需求</span><span class="v"><b>未知</b></span></div>
+            <div class="ch" style="padding:8px 0"><span class="nm">到店</span><span class="v"><b>未知</b></span></div>
+            <div class="ch" style="padding:8px 0"><span class="nm">成交</span><span class="v"><b>未知</b></span></div>
+            <div class="ch" style="padding:8px 0;border:0"><span class="nm">复购池</span><span class="v"><b>未知</b></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 录入弹层 ============ -->
+<div class="modal" id="entryModal" hidden>
+  <div class="modal-card">
+    <h3 id="modalTitle">快速录入（保存在本机浏览器）</h3>
+    <form id="entryForm">
+      <label>类型<select name="category">
+        <option value="工作">工作</option><option value="经营">经营</option><option value="客户">客户</option>
+        <option value="数据">数据</option><option value="协作">协作</option><option value="产品">产品</option>
+      </select></label>
+      <label>标题 / 内容<input name="title" required maxlength="100" placeholder="例如：跟进客户报价 / 复盘今日投入 45 分钟"></label>
+      <label>备注 / 金额或耗时<input name="note" maxlength="120" placeholder="选填：45分钟 / 金额 / 关键结论"></label>
+      <div class="modal-actions">
+        <button class="btn ghost" type="button" id="cancelEntryBtn">取消</button>
+        <button class="btn" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============ 底部悬浮 AI 命令栏 ============ -->
+<div class="cmdbar">
+  <div class="cmd-in">
+    <span class="spark">✦</span>
+    <input id="cmd" type="text" placeholder="问总调度一句：试试输入「刷新」「深色」「浅色」「空状态」或搜索关键词…">
+    <button class="send" id="cmdSend" type="button" title="发送">↑</button>
+  </div>
+  <div class="cmd-hint">直接说人话 · 回车执行本地调度 · ⌘K 聚焦搜索</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var REPO = "fuguigpt-afk/-1-";
+  var API_BASE = "https://api.github.com/repos/" + REPO;
+  var STORAGE_KEY = "ai_wb_v4_local_entries";
+
+  var SAMPLE_ITEMS = [
+    { title:"梳理本周经营重点与目标拆解", category:"经营", status:"进行中", note:"样例/测试数据（非实时） · WorkBuddy" },
+    { title:"跟进客户 A 的合同签署进度", category:"客户", status:"已完成", note:"样例/测试数据（非实时） · WorkBuddy" },
+    { title:"整理季度数据并输出分析简报", category:"数据", status:"待处理", note:"样例/测试数据（非实时） · WorkBuddy" },
+    { title:"团队周会纪要与待办同步", category:"协作", status:"已完成", note:"样例/测试数据（非实时） · WorkBuddy" },
+    { title:"优化产品首页转化率方案", category:"产品", status:"待处理", note:"样例/测试数据（非实时） · WorkBuddy" }
+  ];
+
+  var state = {
+    mode: "normal",
+    search: "",
+    issues: [],
+    prs: [],
+    commits: [],
+    branches: [],
+    lastFetch: "--",
+    localEntries: []
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function nowStr(){
+    var d = new Date(), p = function(n){ return String(n).padStart(2,"0"); };
+    return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function fmtDateHead(){
+    var d = new Date(), w = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+    return (d.getMonth()+1)+" 月 "+d.getDate()+" 日 "+w;
+  }
+
+  var toastTimer;
+  function say(msg){
+    var el = $("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  function loadLocal(){
+    try{ state.localEntries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }catch(e){ state.localEntries = []; }
+  }
+  function saveLocal(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.localEntries));
+  }
+
+  async function fetchReadOnly(path){
+    var ctrl = new AbortController();
+    var tid = setTimeout(function(){ ctrl.abort(); }, 8000);
+    try{
+      var res = await fetch(API_BASE + path, { headers:{ "Accept":"application/vnd.github+json" }, signal:ctrl.signal });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }finally{
+      clearTimeout(tid);
+    }
+  }
+
+  async function syncGithub(){
+    $("navSync").textContent = "同步中…";
+    try{
+      var results = await Promise.all([
+        fetchReadOnly("/issues?state=open&per_page=10"),
+        fetchReadOnly("/pulls?state=open&per_page=10"),
+        fetchReadOnly("/commits?sha=main&per_page=6"),
+        fetchReadOnly("/branches?per_page=20")
+      ]);
+      state.issues = (results[0] || []).filter(function(x){ return !x.pull_request; });
+      state.prs = results[1] || [];
+      state.commits = results[2] || [];
+      state.branches = results[3] || [];
+      state.lastFetch = nowStr();
+      $("navSync").textContent = "只读已同步 " + state.lastFetch;
+      $("lastFetchTag").textContent = "最近同步：" + state.lastFetch;
+      if(state.mode === "normal") $("errBanner").hidden = true;
+      renderAll();
+    }catch(e){
+      state.lastFetch = nowStr() + "（降级）";
+      $("navSync").textContent = "只读同步受限";
+      $("errText").textContent = "GitHub 只读拉取失败（" + (e && e.message ? e.message : "网络超时") + "），已安全降级，绝不展示伪造实时数字。";
+      $("errBanner").hidden = false;
+      renderAll();
+    }
+  }
+
+  function matchSearch(txt){
+    if(!state.search) return true;
+    return String(txt || "").toLowerCase().indexOf(state.search.toLowerCase()) !== -1;
+  }
+
+  function renderAll(){
+    $("navDate").textContent = fmtDateHead();
+    $("kLocalLogs").innerHTML = state.localEntries.length + "<small>条</small>";
+
+    // State override for empty / error testing
+    if(state.mode === "empty"){
+      $("mainContent").hidden = true;
+      $("errBanner").hidden = true;
+      $("stateOverride").hidden = false;
+      $("stateOverride").innerHTML = '<div class="state-box"><b>当前为空状态（Empty State）</b>所有模块均无记录，系统严守口径不填充虚假数字。</div>';
+      return;
+    }
+    if(state.mode === "error"){
+      $("mainContent").hidden = true;
+      $("errBanner").hidden = false;
+      $("stateOverride").hidden = false;
+      $("stateOverride").innerHTML = '<div class="state-box"><b>当前为错误降级态（Error State）</b>模拟只读接口超时 / 403 / 限流，实时指标统一保持「未知」。</div>';
+      return;
+    }
+    $("mainContent").hidden = false;
+    $("stateOverride").hidden = true;
+
+    // KPIs
+    var openPrs = state.prs.length;
+    var openIssues = state.issues.length;
+    $("kDecisions").innerHTML = (openPrs + 2) + "<small>项</small>";
+    $("kDecisionsSub").textContent = "Open PR: " + openPrs + " + 强审批红线 · " + state.lastFetch;
+    $("kIssues").innerHTML = openIssues + "<small>条</small>";
+    $("kIssuesSub").textContent = "GitHub Open Issues · " + state.lastFetch;
+    $("kBranches").innerHTML = state.branches.length + "<small>个</small>";
+    $("kBranchesSub").textContent = "GitHub Branches · " + state.lastFetch;
+
+    // Queue (real GitHub Issues + Open PRs)
+    var qItems = [];
+    state.issues.forEach(function(i){ qItems.push({ kind:"Issue", num:i.number, title:i.title, time:(i.updated_at||"").slice(0,16).replace("T"," "), url:i.html_url }); });
+    state.prs.forEach(function(p){ qItems.push({ kind:"PR", num:p.number, title:p.title, time:(p.updated_at||"").slice(0,16).replace("T"," "), url:p.html_url }); });
+    var filteredQ = qItems.filter(function(x){ return matchSearch("#"+x.num+" "+x.title+" "+x.kind); });
+    $("queueCount").textContent = filteredQ.length + " 条真实记录";
+    var qBox = $("queueList");
+    if(!filteredQ.length){
+      qBox.innerHTML = '<div class="row"><div class="av">空</div><div class="tx"><div class="who">暂无匹配的实时任务单</div><div class="need">可清空搜索词或点击右上角刷新</div></div></div>';
+    }else{
+      qBox.innerHTML = filteredQ.map(function(x){
+        var tagCls = x.kind === "PR" ? "blue" : "green";
+        return '<a class="row" href="'+esc(x.url)+'" target="_blank" rel="noopener">'+
+          '<div class="av">#'+x.num+'</div>'+
+          '<div class="tx"><div class="who">'+esc(x.title)+' <span class="tag '+tagCls+'">'+x.kind+'</span></div>'+
+          '<div class="need">来源：GitHub Public API · 更新：'+esc(x.time)+'</div></div>'+
+          '<div class="right"><b>打开 ↗</b>只读</div></a>';
+      }).join("");
+    }
+
+    // Commits (real GitHub commits on main)
+    var filteredC = state.commits.filter(function(c){
+      var msg = c.commit && c.commit.message ? c.commit.message.split("\n")[0] : "";
+      return matchSearch((c.sha||"").slice(0,7) + " " + msg);
+    });
+    $("commitCount").textContent = filteredC.length + " 条";
+    var cBox = $("commitList");
+    if(!filteredC.length){
+      cBox.innerHTML = '<div class="car"><div class="top"><span class="nm">暂无匹配提交记录</span></div></div>';
+    }else{
+      cBox.innerHTML = filteredC.map(function(c, idx){
+        var sha = (c.sha||"").slice(0,7);
+        var msg = c.commit && c.commit.message ? c.commit.message.split("\n")[0] : "";
+        var dt = c.commit && c.commit.author && c.commit.author.date ? c.commit.author.date.slice(0,16).replace("T"," ") : "";
+        var pct = Math.max(15, 95 - idx * 14);
+        return '<div class="car"><div class="top"><span class="nm">'+esc(msg)+'</span><span class="pr">'+esc(sha)+'</span></div>'+
+          '<div class="bot"><span>'+esc(dt)+'</span><span>main 分支</span></div>'+
+          '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+      }).join("");
+    }
+
+    // Local entries + WorkBuddy 5 samples
+    var combined = state.localEntries.map(function(e){ return { title:e.title, category:e.category, note:e.note||"本地录入", isLocal:true, time:e.time }; })
+      .concat(SAMPLE_ITEMS.map(function(s){ return { title:s.title, category:s.category, note:s.note, isLocal:false, time:"非实时" }; }));
+    var filteredS = combined.filter(function(x){ return matchSearch(x.title+" "+x.category+" "+x.note); });
+    $("sampleCount").textContent = state.localEntries.length + " 本地 + 5 样例";
+    $("sampleList").innerHTML = filteredS.map(function(x){
+      var badge = x.isLocal ? '<span class="tag blue">本地</span>' : '<span class="tag orange">样例</span>';
+      return '<div class="row"><div class="av">'+esc(x.category.slice(0,1))+'</div>'+
+        '<div class="tx"><div class="who">'+esc(x.title)+' <span class="tag">'+esc(x.category)+'</span> '+badge+'</div>'+
+        '<div class="need">'+esc(x.note)+'</div></div>'+
+        '<div class="right"><b>'+esc(x.time)+'</b></div></div>';
+    }).join("");
+  }
+
+  // Interactions
+  document.addEventListener("keydown", function(e){
+    if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k"){
+      e.preventDefault(); $("q").focus(); $("q").select();
+    }
+    if(e.key === "Escape"){
+      $("entry").classList.remove("open");
+      $("entryModal").hidden = true;
+    }
+  });
+  $("q").addEventListener("input", function(){ state.search = this.value.trim(); renderAll(); });
+
+  $("themeBtn").onclick = function(){
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+    this.textContent = dark ? "☾ 深色" : "☀ 浅色";
+    say(dark ? "已切回 Apple 极简浅色风" : "已切换为深色控制台");
+  };
+
+  var entry = $("entry");
+  $("entryBtn").onclick = function(e){ e.stopPropagation(); entry.classList.toggle("open"); };
+  document.addEventListener("click", function(){ entry.classList.remove("open"); });
+  entry.querySelectorAll(".entry-menu button").forEach(function(b){
+    b.onclick = function(){
+      entry.classList.remove("open");
+      $("modalTitle").textContent = "快速录入 · " + b.dataset.act;
+      $("entryForm").reset();
+      $("entryModal").hidden = false;
+    };
+  });
+  $("cancelEntryBtn").onclick = function(){ $("entryModal").hidden = true; };
+  $("entryModal").onclick = function(e){ if(e.target === this) this.hidden = true; };
+  $("entryForm").onsubmit = function(e){
+    e.preventDefault();
+    var f = e.target;
+    state.localEntries.unshift({
+      category: f.category.value,
+      title: f.title.value.trim(),
+      note: f.note.value.trim() || "本地录入（" + nowStr() + "）",
+      time: nowStr()
+    });
+    saveLocal();
+    $("entryModal").hidden = true;
+    renderAll();
+    say("已保存到本机浏览器");
+  };
+
+  $("modeSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    state.mode = b.getAttribute("data-mode");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("active", x===b); });
+    renderAll();
+  });
+  $("recoverBtn").onclick = function(){
+    state.mode = "normal";
+    Array.prototype.forEach.call($("modeSeg").querySelectorAll("button"), function(x){ x.classList.toggle("active", x.getAttribute("data-mode")==="normal"); });
+    $("errBanner").hidden = true;
+    renderAll();
+  };
+  $("refreshBtn").onclick = function(){ syncGithub(); say("正在重新拉取 GitHub 只读数据…"); };
+
+  document.querySelectorAll("[data-toast]").forEach(function(b){
+    b.onclick = function(){ say(b.getAttribute("data-toast")); };
+  });
+
+  function sendQuick(){
+    var v = $("quickReply").value.trim(); if(!v) return;
+    $("quickReply").value = "";
+    say("TEST_ONLY 演练回复已记录（未外发）：" + v);
+  }
+  $("quickSend").onclick = sendQuick;
+  $("quickReply").onkeydown = function(e){ if(e.key === "Enter") sendQuick(); };
+
+  function sendCmd(){
+    var v = $("cmd").value.trim(); if(!v) return;
+    $("cmd").value = "";
+    if(v.indexOf("刷新") >= 0){ syncGithub(); say("总调度：已触发只读数据刷新"); return; }
+    if(v.indexOf("深色") >= 0){ document.documentElement.setAttribute("data-theme","dark"); $("themeBtn").textContent="☀ 浅色"; say("总调度：已切换深色模式"); return; }
+    if(v.indexOf("浅色") >= 0){ document.documentElement.setAttribute("data-theme","light"); $("themeBtn").textContent="☾ 深色"; say("总调度：已切换浅色模式"); return; }
+    if(v.indexOf("空状态") >= 0){ state.mode="empty"; renderAll(); say("总调度：已切换空状态演练"); return; }
+    if(v.indexOf("错误") >= 0){ state.mode="error"; renderAll(); say("总调度：已切换错误态演练"); return; }
+    if(v.indexOf("正常") >= 0){ state.mode="normal"; renderAll(); say("总调度：已恢复正常态"); return; }
+    $("q").value = v; state.search = v; renderAll();
+    say("总调度已按「" + v + "」为你筛选工作台");
+  }
+  $("cmdSend").onclick = sendCmd;
+  $("cmd").onkeydown = function(e){ if(e.key === "Enter") sendCmd(); };
+
+  loadLocal();
+  renderAll();
+  syncGithub();
+})();
+</script>
+</body>
+</html>
