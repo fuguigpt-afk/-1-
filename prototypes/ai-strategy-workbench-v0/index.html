@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 战略工作台 · 原型 v0 (Issue #3)</title>
+<style>
+  :root {
+    --bg:#090e0c; --sidebar:#0c1310; --panel:#111a16; --panel-2:#16211c; --panel-3:#1c2a24;
+    --line:#22302a; --text:#e8f2ec; --muted:#83968c; --accent:#39d98a; --accent-soft:rgba(57,217,138,.12);
+    --amber:#f2b53b; --amber-soft:rgba(242,181,59,.13); --blue:#4aa8ff; --blue-soft:rgba(74,168,255,.12);
+    --red:#ff6b61; --red-soft:rgba(255,107,97,.13); --purple:#a78bfa; --purple-soft:rgba(167,139,250,.12);
+    --radius:14px; --shadow:0 12px 30px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:radial-gradient(1100px 540px at 80% -10%,rgba(57,217,138,.08),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;min-height:100vh}
+  button,input,select{font:inherit;color:inherit}
+
+  .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,#0d1511 0%,#0a100d 100%);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:16px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .logo-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#1e8c58);color:#06160e;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;flex:none}
+  .logo-title{font-size:15.5px;font-weight:800}
+  .logo-sub{font-size:11px;color:var(--muted)}
+  .nav-group{font-size:10.5px;color:var(--muted);letter-spacing:.1em;padding:0 10px;margin-bottom:5px;text-transform:uppercase}
+  .nav-list{display:flex;flex-direction:column;gap:3px}
+  .nav-btn{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:#9eb0a6;font-size:13px;font-weight:600;cursor:pointer;text-align:left;width:100%;transition:.15s}
+  .nav-btn:hover{background:rgba(255,255,255,.04);color:var(--text)}
+  .nav-btn.active{background:var(--accent-soft);border-color:rgba(57,217,138,.3);color:var(--accent)}
+  .nav-num{width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.06);font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .nav-btn.active .nav-num{background:var(--accent);color:#06160e;font-weight:800}
+  .nav-tag{margin-left:auto;font-size:10px;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted)}
+  .nav-tag.live{background:var(--accent-soft);color:var(--accent)}
+  .nav-tag.warn{background:var(--amber-soft);color:var(--amber)}
+
+  .boundary-card{margin-top:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;font-size:11px;color:var(--muted);line-height:1.55}
+  .boundary-card b{color:var(--amber);display:block;margin-bottom:4px;font-size:11.5px}
+
+  .main{min-width:0;padding:18px 22px 44px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .top-left h1{margin:0;font-size:21px;font-weight:850;letter-spacing:-.3px}
+  .top-left p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+  .top-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .state-switcher{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .state-switcher button{min-height:28px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:650;cursor:pointer}
+  .state-switcher button.active{background:var(--accent-soft);color:var(--accent)}
+  .btn{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:12px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .btn:hover{border-color:rgba(57,217,138,.4)}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#061a10}
+
+  .banner{padding:11px 14px;border-radius:11px;margin-bottom:14px;font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .banner.info{background:var(--blue-soft);border:1px solid rgba(74,168,255,.28);color:#bfe0ff}
+  .banner.error{background:var(--red-soft);border:1px solid rgba(255,107,97,.35);color:#ffb8b3}
+
+  .section{display:flex;flex-direction:column;gap:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .panel-head h2{margin:0;font-size:15.5px;display:flex;align-items:center;gap:7px}
+  .panel-head .sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:13px;display:flex;flex-direction:column;gap:6px}
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);font-weight:650}
+  .kpi-val{font-size:22px;font-weight:850;letter-spacing:-.4px}
+  .kpi-val.unknown{color:var(--amber)}
+  .kpi-val.ok{color:var(--accent)}
+  .kpi-meta{font-size:10.5px;color:var(--muted);border-top:1px dashed rgba(255,255,255,.08);padding-top:6px;display:flex;flex-direction:column;gap:2px}
+  .kpi-meta span b{color:#a9bbb0;font-weight:600}
+
+  .badge{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:6px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.06);color:var(--muted)}
+  .badge.green{background:var(--accent-soft);color:var(--accent)}
+  .badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .badge.blue{background:var(--blue-soft);color:var(--blue)}
+  .badge.red{background:var(--red-soft);color:var(--red)}
+  .badge.purple{background:var(--purple-soft);color:var(--purple)}
+
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+  table{width:100%;border-collapse:collapse;font-size:12px;min-width:560px}
+  th,td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  th{color:var(--muted);font-size:11px;font-weight:700;background:rgba(255,255,255,.02)}
+  tr:last-child td{border-bottom:0}
+
+  .state-box{padding:30px 16px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--panel-2);color:var(--muted);font-size:13px}
+  .state-box.err{border-color:rgba(255,107,97,.4);background:var(--red-soft);color:#ffc0ba}
+  .state-box b{display:block;font-size:14px;color:var(--text);margin-bottom:5px}
+
+  .decision-card{border:1px solid rgba(242,181,59,.3);background:var(--panel-2);border-radius:12px;padding:13px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .decision-card h3{margin:0 0 4px;font-size:13.5px}
+  .decision-card p{margin:0;font-size:12px;color:var(--muted)}
+
+  footer{margin-top:26px;text-align:center;color:var(--muted);font-size:11px}
+
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:14px}
+    .nav-list{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .nav-btn{width:auto;flex:none}
+    .nav-group,.boundary-card{display:none}
+    .main{padding:14px 12px 34px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">AI</div>
+      <div>
+        <div class="logo-title">AI 战略工作台</div>
+        <div class="logo-sub">原型 v0 · Issue #3 信息架构</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group">7 大核心模块</div>
+      <nav class="nav-list" id="navList">
+        <button class="nav-btn active" type="button" data-tab="overview"><span class="nav-num">1</span>总览<span class="nav-tag live">7模块</span></button>
+        <button class="nav-btn" type="button" data-tab="agents"><span class="nav-num">2</span>Agent状态与额度<span class="nav-tag warn">未知</span></button>
+        <button class="nav-btn" type="button" data-tab="queue"><span class="nav-num">3</span>任务队列<span class="nav-tag live" id="navIssueTag">只读</span></button>
+        <button class="nav-btn" type="button" data-tab="wechat"><span class="nav-num">4</span>微信客服<span class="nav-tag warn">未知</span></button>
+        <button class="nav-btn" type="button" data-tab="kb"><span class="nav-num">5</span>商品知识库<span class="nav-tag warn">未知</span></button>
+        <button class="nav-btn" type="button" data-tab="assets"><span class="nav-num">6</span>资产归档<span class="nav-tag">待接线</span></button>
+        <button class="nav-btn" type="button" data-tab="decisions"><span class="nav-num">7</span>待决策<span class="nav-tag warn">需批准</span></button>
+      </nav>
+    </div>
+
+    <div class="boundary-card">
+      <b>安全与数据口径红线</b>
+      1. 不伪造实时数据，未接线指标一律标「未知」。<br>
+      2. 每项指标均标注「来源 / 刷新规则 / 更新时间」。<br>
+      3. 不上传凭据与客户隐私；合并、发布、付款、改权限必须主人批准。
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <h1 id="pageTitle">1. 总览 · AI 战略工作台（原型 v0）</h1>
+        <p id="pageSub">对应任务单：github.com/fuguigpt-afk/-1-/issues/3 · 严格口径：未知标「未知」，绝不伪造实时数据</p>
+      </div>
+      <div class="top-controls">
+        <div class="state-switcher" id="stateSwitcher" title="供验收测试切换页面状态">
+          <button type="button" class="active" data-mode="normal">正常态</button>
+          <button type="button" data-mode="empty">空状态</button>
+          <button type="button" data-mode="error">错误态</button>
+        </div>
+        <button class="btn primary" type="button" id="syncGithubBtn">↻ 拉取 Issue #3 只读状态</button>
+      </div>
+    </header>
+
+    <div class="banner info" id="infoBanner">
+      <span>当前为 <b>原型 v0</b>：7 大模块信息架构已就位；除 GitHub 公开 Issue #3 只读状态外，其余外部系统均未接线并如实标注「未知」，待 WorkBuddy 标本回传后升级 v1。</span>
+      <span class="badge blue" id="pageLoadedAt">页面初始化时间：--</span>
+    </div>
+
+    <div class="banner error" id="globalErrorBanner" hidden>
+      <span id="globalErrorText">模拟错误状态：上游只读数据源请求超时（HTTP 504），页面已自动降级保留结构并禁止展示伪造数据。</span>
+      <button class="btn" type="button" id="recoverNormalBtn">恢复正常态</button>
+    </div>
+
+    <!-- 动态渲染主容器 -->
+    <div id="viewRoot" class="section"></div>
+
+    <footer>AI 战略工作台 原型 v0 · Antigravity 交付 · 对齐 fuguigpt-afk/-1-#3 验收清单</footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var INIT_TIME = formatNow();
+  var currentTab = "overview";
+  var viewMode = "normal"; // normal | empty | error
+
+  // GitHub Issue #3 只读状态（可通过真实公开 API 刷新，未拉取前明确标「未知」）
+  var githubState = {
+    status: "未知",
+    title: "未知（点击右上角拉取只读数据）",
+    comments: "未知",
+    updatedAt: "未知",
+    fetchedAt: "未拉取",
+    source: "GitHub Public API (fuguigpt-afk/-1-/issues/3)",
+    refreshRule: "手动点击拉取（只读，无写权限）",
+    error: ""
+  };
+
+  function formatNow(){
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2, "0"); };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function kpiCard(title, value, isUnknown, source, rule, time, tagText, tagClass){
+    return '<div class="kpi">' +
+      '<div class="kpi-top"><span>'+esc(title)+'</span>' +
+      (tagText ? '<span class="badge '+(tagClass||"")+'">'+esc(tagText)+'</span>' : '') +
+      '</div>' +
+      '<div class="kpi-val '+(isUnknown ? "unknown" : "ok")+'">'+esc(value)+'</div>' +
+      '<div class="kpi-meta">' +
+        '<span><b>来源：</b>'+esc(source)+'</span>' +
+        '<span><b>刷新：</b>'+esc(rule)+'</span>' +
+        '<span><b>时间：</b>'+esc(time)+'</span>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderEmptyBox(moduleName){
+    return '<div class="panel"><div class="state-box">' +
+      '<b>'+esc(moduleName)+' · 当前为空状态（Empty State）</b>' +
+      '尚未同步任何记录或当前筛选条件下无数据。待接入已验证只读数据源或导入 WorkBuddy 标本后将在此展示。' +
+    '</div></div>';
+  }
+
+  function renderErrorBox(moduleName){
+    return '<div class="panel"><div class="state-box err">' +
+      '<b>'+esc(moduleName)+' · 数据加载失败（Error State）</b>' +
+      '无法连接对应数据源（演示态）。系统遵循安全口径：失败时绝不回退为虚假实时数字，请检查权限或稍后重试。' +
+    '</div></div>';
+  }
+
+  var MODULES = [
+    { id:"overview", num:1, name:"总览", desc:"7 大模块健康总览与关键指标来源监控" },
+    { id:"agents", num:2, name:"Agent状态与额度", desc:"Muse / WorkBuddy / Antigravity / Codex 实时状态与剩余额度" },
+    { id:"queue", num:3, name:"任务队列", desc:"GitHub Issue #3 共享任务单与派发/回执进度" },
+    { id:"wechat", num:4, name:"微信客服", desc:"TEST_ONLY 安全边界、会话状态与人工接管监控" },
+    { id:"kb", num:5, name:"商品知识库", desc:"SKU 卖点、常见问题 FAQ 与话术版本口径" },
+    { id:"assets", num:6, name:"资产归档", desc:"工作台标本、原型版本、Skill 与复盘文档归档" },
+    { id:"decisions", num:7, name:"待决策", desc:"高风险动作（合并/发布/付款/改权限）主人审批队列" }
+  ];
+
+  function renderOverview(){
+    var html = '';
+    html += '<section class="panel"><div class="panel-head"><div><h2>核心战略指标（严格口径）</h2><div class="sub">所有未接入真实接口的指标均明确标注「未知」，每项必带来源、刷新规则与时间</div></div><span class="badge green">v0 原型结构已就绪</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("共享任务单状态 (Issue #3)", githubState.status, githubState.status==="未知", githubState.source, githubState.refreshRule, githubState.fetchedAt, "只读接口", githubState.status==="open"?"green":"amber");
+    html += kpiCard("活跃 Agent 可用数", "未知", true, "待接入各 Agent 健康探针", "计划每 5 分钟只读轮询", INIT_TIME, "未接线", "amber");
+    html += kpiCard("微信客服运行模式", "未知（目标 TEST_ONLY）", true, "待接入微信客服状态接口", "计划事件驱动 + 人工核验", INIT_TIME, "安全边界", "amber");
+    html += kpiCard("待主人批准决策数", "未知", true, "GitHub PR / 发布 / 权限审批队列", "事件触发实时刷新", INIT_TIME, "需主人批准", "red");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>7 大模块验收与接线地图</h2><div class="sub">点击任一模块可切换查看详情；严格按 Issue #3 信息架构构建</div></div><span class="badge blue">共 7 个模块</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>#</th><th>模块名称</th><th>当前状态</th><th>目标数据来源</th><th>刷新规则</th><th>最近检查时间</th></tr></thead><tbody>';
+    var rows = [
+      ["1", "总览", "原型就绪", "聚合其余 6 模块只读指标", "随子模块刷新", INIT_TIME],
+      ["2", "Agent状态与额度", "未知（待接线）", "各端只读额度与心跳接口", "每 5 分钟轮询", INIT_TIME],
+      ["3", "任务队列", githubState.status==="未知"?"待点击拉取":"已拉取只读", "GitHub API (fuguigpt-afk/-1-#3)", "手动触发 / Webhook", githubState.fetchedAt],
+      ["4", "微信客服", "未知（待接线）", "微信客服只读网关 (TEST_ONLY)", "每 1 分钟轮询", INIT_TIME],
+      ["5", "商品知识库", "未知（待接线）", "WorkBuddy / 知识库只读表", "变更触发同步", INIT_TIME],
+      ["6", "资产归档", "待 WorkBuddy 标本回传", "GitHub 归档清单 + 本地版本索引", "发布/归档时更新", INIT_TIME],
+      ["7", "待决策", "权限红线已锁定", "合并 / 发布 / 付款 / 改权限审批单", "实时事件推送", INIT_TIME]
+    ];
+    rows.forEach(function(r){
+      html += '<tr><td>'+r[0]+'</td><td><b>'+esc(r[1])+'</b></td><td><span class="badge '+(r[2].indexOf("未知")>=0?"amber":"green")+'">'+esc(r[2])+'</span></td><td>'+esc(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderAgents(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>2. Agent 状态与额度</h2><div class="sub">监控多 AI 协同节点状态与配额，不伪造实时剩余百分比</div></div><span class="badge amber">实时探针未接线 · 统一标未知</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("Muse（总指挥/验收官）", "未知", true, "Muse 协作状态接口（待接入）", "每 5 分钟只读检查", INIT_TIME, "总指挥", "purple");
+    html += kpiCard("WorkBuddy（标本/发布）", "未知", true, "WorkBuddy Cloud 状态接口（待接入）", "每 5 分钟只读检查", INIT_TIME, "云端发布", "blue");
+    html += kpiCard("Antigravity（原型开发）", "未知", true, "Antigravity 本地运行态（待接入）", "每 5 分钟只读检查", INIT_TIME, "主开发", "green");
+    html += kpiCard("ChatGPT Work / Codex 额度", "未知", true, "OpenAI 账号额度只读页（待接入）", "手动核验", INIT_TIME, "外部节点", "amber");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>节点明细与配额口径</h2><div class="sub">严格字段：运行状态 / 5小时额度 / 周额度 / 数据来源 / 刷新规则 / 更新时间</div></div></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>Agent</th><th>职责分工</th><th>在线状态</th><th>5小时额度</th><th>周额度</th><th>来源</th><th>更新时间</th></tr></thead><tbody>';
+    var agents = [
+      ["Muse", "任务单、口径、验收、整合", "未知", "未知", "未知", "待接入只读状态接口", INIT_TIME],
+      ["WorkBuddy", "标本提供、云库、线上发布", "未知", "未知", "未知", "待接入 WorkBuddy Cloud", INIT_TIME],
+      ["Antigravity", "原型 v0 / v1 代码落地", "未知", "未知", "未知", "待接入本地运行探针", INIT_TIME],
+      ["ChatGPT Work", "外部辅助分析", "未知", "未知", "未知", "待接入只读额度接口", INIT_TIME]
+    ];
+    agents.forEach(function(a){
+      html += '<tr><td><b>'+esc(a[0])+'</b></td><td>'+esc(a[1])+'</td><td><span class="badge amber">'+esc(a[2])+'</span></td><td>'+esc(a[3])+'</td><td>'+esc(a[4])+'</td><td>'+esc(a[5])+'</td><td>'+esc(a[6])+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderQueue(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>3. 任务队列（GitHub Issue #3 协同线）</h2><div class="sub">唯一支持实时只读拉取的公开数据源：fuguigpt-afk/-1-/issues/3</div></div><span class="badge '+(githubState.status==="open"?"green":"amber")+'">状态：'+esc(githubState.status)+'</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("Issue #3 状态", githubState.status, githubState.status==="未知", githubState.source, githubState.refreshRule, githubState.fetchedAt, "GitHub 只读", "blue");
+    html += kpiCard("Issue #3 评论回执数", String(githubState.comments), githubState.comments==="未知", githubState.source, githubState.refreshRule, githubState.fetchedAt, "回执追踪", "green");
+    html += kpiCard("超时阻塞任务（>24h）", "未知", true, "Issue #3 派发时间戳对比（待自动化）", "每小时检查", INIT_TIME, "24h 规则", "amber");
+    html += '</div>';
+    if(githubState.error){
+      html += '<div class="banner error" style="margin-top:12px"><span>拉取失败：'+esc(githubState.error)+'</span></div>';
+    }
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>当前派发阶段清单</h2><div class="sub">状态标签口径：待做 / 已回传 / 已验收 / 阻塞</div></div></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>步骤</th><th>责任方</th><th>任务内容</th><th>当前状态</th><th>来源</th><th>更新时间</th></tr></thead><tbody>';
+    var tasks = [
+      ["1. 标本接入", "WorkBuddy", "回传模块清单、字段、样例数据、截图/文字", "待核验（未知）", "Issue #3 评论区", githubState.fetchedAt],
+      ["2. 信息架构", "Muse", "确定 7 大模块与未知/来源/时间口径", "已发布（Issue #3）", "Issue #3 正文", githubState.fetchedAt],
+      ["3. 原型实现 v0", "Antigravity", "交付可运行原型 v0 + 提交号 + 运行命令 + 截图", "原型 v0 已构建待回传", "本地 Git 仓库", INIT_TIME],
+      ["4. 标本对齐 v1", "Antigravity + WorkBuddy", "对齐 WorkBuddy 标本并合入线上发布", "待做", "待步骤 1 & 3 完成", INIT_TIME],
+      ["5. 验收测试", "Muse", "检查桌面/移动、空状态、错误状态、权限边界", "待做", "Issue #3 验收门", INIT_TIME]
+    ];
+    tasks.forEach(function(t){
+      html += '<tr><td><b>'+esc(t[0])+'</b></td><td>'+esc(t[1])+'</td><td>'+esc(t[2])+'</td><td><span class="badge blue">'+esc(t[3])+'</span></td><td>'+esc(t[4])+'</td><td>'+esc(t[5])+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderWechat(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>4. 微信客服</h2><div class="sub">严格遵守边界：默认 TEST_ONLY 只读监测，不上传客户隐私，不越权外发</div></div><span class="badge amber">未接线 · TEST_ONLY 占位</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("运行模式", "未知（目标 TEST_ONLY）", true, "微信客服网关只读状态（待接入）", "每 1 分钟只读轮询", INIT_TIME, "权限边界", "amber");
+    html += kpiCard("待回复会话数", "未知", true, "微信客服会话队列（待接入）", "每 1 分钟只读轮询", INIT_TIME, "未接线", "amber");
+    html += kpiCard("今日 AI 辅助回复数", "未知", true, "微信客服审计日志（待接入）", "每 5 分钟汇总", INIT_TIME, "未接线", "amber");
+    html += kpiCard("触发人工接管数", "未知", true, "敏感词/客诉风控队列（待接入）", "实时事件推送", INIT_TIME, "需人工", "red");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>会话监控与隐私保护口径</h2><div class="sub">客户微信号、手机号、订单隐私严禁写入公开仓库或前端硬编码</div></div></div>';
+    html += '<div class="state-box"><b>暂无已验证只读会话数据（未知）</b>当前处于原型 v0 阶段，尚未接入微信客服只读接口；上线前须确认处于 TEST_ONLY 模式并通过主人权限审批。</div></section>';
+    return html;
+  }
+
+  function renderKB(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>5. 商品知识库</h2><div class="sub">集中管理商品卖点、价格政策、高频异议与客服标准话术</div></div><span class="badge amber">未接线 · 指标标未知</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("已收录商品 / SKU 数", "未知", true, "商品知识库只读表（待接入）", "变更触发同步", INIT_TIME, "未接线", "amber");
+    html += kpiCard("标准 FAQ 条目数", "未知", true, "商品 FAQ 库（待接入）", "变更触发同步", INIT_TIME, "未接线", "amber");
+    html += kpiCard("客服话术命中率", "未知", true, "客服检索日志（待接入）", "每日 00:00 汇总", INIT_TIME, "未接线", "amber");
+    html += kpiCard("待更新过期条目", "未知", true, "知识库巡检任务（待接入）", "每周日巡检", INIT_TIME, "未接线", "amber");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>知识库数据结构规范（待接线）</h2><div class="sub">字段：商品/主题 | 核心卖点 | 高频异议 | 禁用承诺红线 | 来源 | 更新时间</div></div></div>';
+    html += '<div class="state-box"><b>商品知识库尚未导入真实数据（未知）</b>请勿在原型中编造虚构商品价格或库存；待 WorkBuddy 标本或真实商品表接入后自动渲染。</div></section>';
+    return html;
+  }
+
+  function renderAssets(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>6. 资产归档</h2><div class="sub">归档工作台标本、原型版本、AI Skill 包与阶段复盘资产</div></div><span class="badge blue">口径清晰 · 禁止上传凭据</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("已归档标本/原型版本", "未知（待登记清点）", true, "GitHub 归档清单（待接入）", "发布/归档时更新", INIT_TIME, "待同步", "amber");
+    html += kpiCard("已沉淀个人 Skill 数", "未知", true, "本地 Skill 索引（待接入）", "变更触发同步", INIT_TIME, "待同步", "amber");
+    html += kpiCard("阶段复盘文档数", "未知", true, "复盘档案库（待接入）", "每日 21:30 归档", INIT_TIME, "待同步", "amber");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>已确认的协同入口登记（非实时统计）</h2><div class="sub">仅记录已核实的公开入口与本地路径口径，不含任何私钥</div></div></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>资产名称</th><th>类型</th><th>位置 / 口径</th><th>来源</th><th>登记时间</th></tr></thead><tbody>';
+    html += '<tr><td><b>AI战略工作台共享任务单</b></td><td>GitHub Issue</td><td>github.com/fuguigpt-afk/-1-/issues/3</td><td>主人提供并已验证</td><td>'+esc(INIT_TIME)+'</td></tr>';
+    html += '<tr><td><b>工作台标本（WorkBuddy）</b></td><td>线上原型标本</td><td>ai-workbench-57239.app.workbuddy.host（待回传字段清单）</td><td>WorkBuddy 部署记录</td><td>'+esc(INIT_TIME)+'</td></tr>';
+    html += '<tr><td><b>AI战略工作台原型 v0</b></td><td>前端原型代码</td><td>本机独立 Git 仓库（随回执提交号交付）</td><td>Antigravity 原型构建</td><td>'+esc(INIT_TIME)+'</td></tr>';
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderDecisions(){
+    var html = '<section class="panel"><div class="panel-head"><div><h2>7. 待决策（主人审批红线队列）</h2><div class="sub">Issue #3 硬性边界：合并代码、线上发布、资金付款、修改权限必须由主人亲自批准</div></div><span class="badge red">强审批边界</span></div>';
+    html += '<div class="kpi-grid">';
+    html += kpiCard("待主人审批项总数", "未知", true, "GitHub PR + 发布单 + 权限申请（待接入）", "事件实时触发", INIT_TIME, "待接线", "amber");
+    html += kpiCard("高风险阻断项（付款/改权限）", "未知", true, "权限审计队列（待接入）", "事件实时触发", INIT_TIME, "严禁越权", "red");
+    html += '</div></section>';
+
+    html += '<section class="panel"><div class="panel-head"><div><h2>审批机制与边界清单</h2><div class="sub">以下 4 类动作无论由哪个 Agent 发起，都必须进入待决策队列等待主人确认</div></div></div>';
+    html += '<div class="grid-2">';
+    var gates = [
+      ["代码合并（PR Merge）", "Muse 验收通过后仍需主人确认是否合入主分支。", "来源：Issue #3 边界条款 · 检查时间：" + INIT_TIME],
+      ["线上发布（Production Deploy）", "WorkBuddy 推送到线上域名须由主人批准。", "来源：Issue #3 边界条款 · 检查时间：" + INIT_TIME],
+      ["资金付款 / 额度充值", "任何付费操作严禁 Agent 代执行，必须主人亲自完成。", "来源：Issue #3 边界条款 · 检查时间：" + INIT_TIME],
+      ["账号与权限变更", "新增 Webhook、开放读写权限、修改 RLS 须主人审批。", "来源：Issue #3 边界条款 · 检查时间：" + INIT_TIME]
+    ];
+    gates.forEach(function(g){
+      html += '<div class="decision-card"><div><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p><p style="margin-top:6px;font-size:11px;color:#9eb0a6">'+esc(g[2])+'</p></div><span class="badge amber">需主人批准</span></div>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  function render(){
+    var mod = MODULES.find(function(m){ return m.id === currentTab; }) || MODULES[0];
+    document.getElementById("pageTitle").textContent = mod.num + ". " + mod.name + " · AI 战略工作台（原型 v0）";
+    document.getElementById("pageSub").textContent = mod.desc + " · 口径：每项指标带来源与时间，未知标「未知」";
+    document.getElementById("pageLoadedAt").textContent = "页面时间：" + INIT_TIME;
+    document.getElementById("globalErrorBanner").hidden = (viewMode !== "error");
+
+    Array.prototype.forEach.call(document.querySelectorAll("#navList .nav-btn"), function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-tab") === currentTab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#stateSwitcher button"), function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === viewMode);
+    });
+
+    var root = document.getElementById("viewRoot");
+    if(viewMode === "empty"){ root.innerHTML = renderEmptyBox(mod.name); return; }
+    if(viewMode === "error"){ root.innerHTML = renderErrorBox(mod.name); return; }
+
+    var map = {
+      overview: renderOverview,
+      agents: renderAgents,
+      queue: renderQueue,
+      wechat: renderWechat,
+      kb: renderKB,
+      assets: renderAssets,
+      decisions: renderDecisions
+    };
+    root.innerHTML = (map[currentTab] || renderOverview)();
+  }
+
+  async function syncGithubIssue(){
+    var btn = document.getElementById("syncGithubBtn");
+    btn.disabled = true; btn.textContent = "拉取中…";
+    githubState.error = "";
+    try{
+      var res = await fetch("https://api.github.com/repos/fuguigpt-afk/-1-/issues/3", { headers: { "Accept": "application/vnd.github+json" } });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      var data = await res.json();
+      githubState.status = data.state || "未知";
+      githubState.title = data.title || "未知";
+      githubState.comments = typeof data.comments === "number" ? data.comments : "未知";
+      githubState.updatedAt = data.updated_at || "未知";
+      githubState.fetchedAt = formatNow();
+      document.getElementById("navIssueTag").textContent = githubState.status;
+    }catch(e){
+      githubState.error = e && e.message ? e.message : "网络异常";
+      githubState.fetchedAt = formatNow() + "（失败）";
+    }finally{
+      btn.disabled = false; btn.textContent = "↻ 拉取 Issue #3 只读状态";
+      render();
+    }
+  }
+
+  document.getElementById("navList").addEventListener("click", function(e){
+    var btn = e.target.closest(".nav-btn"); if(!btn) return;
+    currentTab = btn.getAttribute("data-tab");
+    render();
+  });
+  document.getElementById("stateSwitcher").addEventListener("click", function(e){
+    var btn = e.target.closest("button"); if(!btn) return;
+    viewMode = btn.getAttribute("data-mode");
+    render();
+  });
+  document.getElementById("recoverNormalBtn").onclick = function(){ viewMode = "normal"; render(); };
+  document.getElementById("syncGithubBtn").onclick = syncGithubIssue;
+
+  render();
+})();
+</script>
+</body>
+</html>
