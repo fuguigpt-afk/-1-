@@ -1,9 +1,10 @@
 # Project Instructions
 
-- Read `team.md` before starting work.
-- Muse coordinates tasks and reviews results.
-- Codex implements changes on a branch and opens a Pull Request.
-- DeepSeek may be used for drafts, documentation, and preliminary review.
-- Never commit secrets, tokens, passwords, or API keys.
-- Run relevant tests before opening a Pull Request.
-- Write Pull Request summaries in Chinese.
+- Read `team.md` and `PROTOCOL.md` before starting any work.
+- **Antigravity** is the sole coordinator (task creation, dispatch, review, and final summary). Muse is retired from this workflow to prevent dual-command conflicts.
+- **Codex** implements code changes on dedicated branches (`codex/<task-id>`) and opens Pull Requests with Chinese summaries.
+- **WorkBuddy** provides specimen specs, schema versions, sample data, and read-only data verification (`workbuddy/<task-id>`).
+- Never commit or print secrets, tokens, passwords, API keys, or customer PII.
+- All Issue/PR comments must start with the single-line machine routing header defined in `PROTOCOL.md` and end with `已处理至 comment_id=<N>`.
+- Never fabricate real-time metrics; mark unwired metrics as `未知` with source, refresh rule, and timestamp.
+- Do not bypass platform mandatory security/payment/account approvals.
