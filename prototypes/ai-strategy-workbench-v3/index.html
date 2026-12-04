@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 战略工作台 · 原型 v3（真实只读接线 · schema-v3.0）</title>
+<style>
+  :root {
+    --bg:#0a0f0d; --sidebar:#0c1310; --panel:#111a16; --panel-2:#16211c; --panel-3:#1b2822;
+    --line:#22302a; --text:#e8f2ec; --muted:#7f9288; --accent:#39d98a; --accent-2:#27b56e;
+    --accent-soft:rgba(57,217,138,.12); --amber:#f2b53b; --amber-soft:rgba(242,181,59,.13);
+    --blue:#4aa8ff; --blue-soft:rgba(74,168,255,.12); --red:#ff6b61; --red-soft:rgba(255,107,97,.13);
+    --purple:#a78bfa; --purple-soft:rgba(167,139,250,.12); --cyan:#38bdf8; --cyan-soft:rgba(56,189,248,.12);
+    --radius:14px; --shadow:0 12px 34px rgba(0,0,0,.28);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  body{margin:0;background:radial-gradient(1200px 600px at 75% -10%,rgba(57,217,138,.08),transparent 60%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.5;min-height:100vh}
+  button,input,select{font:inherit;color:inherit}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  .app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
+  .sidebar{background:linear-gradient(180deg,#0d1511 0%,#0a100d 100%);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .logo{display:flex;align-items:center;gap:10px;padding:0 6px}
+  .logo-mark{width:38px;height:38px;border-radius:11px;flex:none;background:linear-gradient(135deg,var(--accent),#1f8f5b);color:#07130d;font-weight:850;font-size:18px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(57,217,138,.22)}
+  .logo-title{font-size:15.5px;font-weight:800;letter-spacing:.2px}
+  .logo-sub{font-size:11px;color:var(--muted);margin-top:-2px}
+  .side-group-title{font-size:10.5px;color:var(--muted);letter-spacing:.12em;padding:0 10px;margin-bottom:6px;text-transform:uppercase}
+  .side-nav{display:flex;flex-direction:column;gap:3px}
+  .nav-item{display:flex;align-items:center;gap:9px;min-height:38px;padding:0 10px;border-radius:10px;color:#9fb0a6;font-size:12.5px;font-weight:650;border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;width:100%;transition:.15s}
+  .nav-item:hover{background:rgba(255,255,255,.04);color:var(--text)}
+  .nav-item.active{background:var(--accent-soft);border-color:rgba(57,217,138,.28);color:var(--accent)}
+  .nav-num{width:18px;height:18px;border-radius:6px;background:rgba(255,255,255,.06);font-size:10.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+  .nav-item.active .nav-num{background:var(--accent);color:#062014;font-weight:800}
+  .nav-label{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nav-badge{min-width:22px;height:19px;padding:0 6px;border-radius:999px;background:rgba(255,255,255,.06);color:var(--muted);font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+  .nav-badge.green{background:var(--accent-soft);color:var(--accent)}
+  .nav-badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .nav-badge.blue{background:var(--blue-soft);color:var(--blue)}
+  .nav-badge.red{background:var(--red-soft);color:var(--red)}
+
+  .cloud-card{margin-top:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px}
+  .cloud-head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+  .cloud-dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(242,181,59,.14);flex:none}
+  .cloud-dot.ok{background:var(--accent);box-shadow:0 0 0 4px rgba(57,217,138,.16)}
+  .cloud-dot.err{background:var(--red);box-shadow:0 0 0 4px rgba(255,107,97,.16)}
+  .cloud-sub{color:var(--muted);font-size:10.5px;margin:4px 0 0;line-height:1.45}
+
+  .main{min-width:0;padding:18px 22px 42px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+  .top-tabs{display:flex;gap:5px;flex-wrap:wrap}
+  .top-tab{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:12.5px;font-weight:650;cursor:pointer}
+  .top-tab:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .top-tab.active{background:var(--accent-soft);border-color:rgba(57,217,138,.3);color:var(--accent)}
+  .top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .state-switcher{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}
+  .state-switcher button{min-height:28px;padding:0 9px;border-radius:7px;border:0;background:transparent;color:var(--muted);font-size:11px;font-weight:650;cursor:pointer}
+  .state-switcher button.active{background:var(--accent-soft);color:var(--accent)}
+  .icon-btn{min-width:36px;height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:650;color:var(--muted)}
+  .icon-btn:hover:not(:disabled){border-color:rgba(57,217,138,.35);color:var(--accent)}
+  .icon-btn:disabled{opacity:.55;cursor:wait}
+  .avatar{width:36px;height:36px;border-radius:10px;border:1px solid rgba(57,217,138,.35);background:linear-gradient(135deg,#1f6f4a,#123b29);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800}
+
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+  .hero-left{display:flex;align-items:center;gap:14px;min-width:0}
+  .hero-emblem{width:58px;height:58px;border-radius:15px;flex:none;background:linear-gradient(145deg,#1c5c3e,#0e2c1e);border:1px solid rgba(57,217,138,.32);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 22px rgba(57,217,138,.12)}
+  .hero-emblem span{font-size:19px;font-weight:900;color:var(--accent);letter-spacing:-1px}
+  .hero-eyebrow{margin:0 0 2px;color:var(--accent);font-size:11px;font-weight:750;letter-spacing:.1em}
+  h1{margin:0 0 3px;font-size:clamp(20px,2.6vw,28px);line-height:1.25;letter-spacing:-.4px}
+  .hero-sub{margin:0;color:var(--muted);font-size:12px}
+  .hero-quick{display:flex;gap:8px;flex-wrap:wrap}
+  .quick-chip{min-width:82px;min-height:54px;padding:6px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;color:var(--muted)}
+  .quick-chip b{color:var(--amber);font-size:14px}
+  .quick-chip b.live{color:var(--accent)}
+  .quick-chip.c1{border-color:rgba(57,217,138,.35)} .quick-chip.c2{border-color:rgba(74,168,255,.3)} .quick-chip.c3{border-color:rgba(242,181,59,.3)} .quick-chip.c4{border-color:rgba(167,139,250,.3)}
+
+  .banner{padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .banner.info{background:var(--blue-soft);border:1px solid rgba(74,168,255,.28);color:#bfe0ff}
+  .banner.warn{background:var(--amber-soft);border:1px solid rgba(242,181,59,.32);color:#fde3a7}
+  .banner.error{background:var(--red-soft);border:1px solid rgba(255,107,97,.35);color:#ffb3ad}
+
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:16px}
+  .kpi{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:12px 13px;box-shadow:var(--shadow);position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+  .kpi-label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--muted);font-size:11.5px;font-weight:650}
+  .kpi-val{font-size:21px;font-weight:850;color:var(--amber);letter-spacing:-.4px}
+  .kpi-val.live{color:var(--accent)}
+  .kpi-val.sample{color:var(--blue)}
+  .kpi-meta{font-size:10px;color:var(--muted);border-top:1px dashed rgba(255,255,255,.08);padding-top:5px;line-height:1.45}
+
+  .section{display:flex;flex-direction:column;gap:14px}
+  .content-grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:16px;align-items:start}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+  .panel-title{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+  .panel-title h2{margin:0;font-size:15px}
+  .panel-title .sub{color:var(--muted);font-size:11.5px;margin-top:2px}
+
+  .badge{display:inline-flex;align-items:center;min-height:20px;padding:0 7px;border-radius:6px;font-size:10px;font-weight:700;background:rgba(255,255,255,.06);color:var(--muted);white-space:nowrap}
+  .badge.green{background:var(--accent-soft);color:var(--accent)}
+  .badge.amber{background:var(--amber-soft);color:var(--amber)}
+  .badge.blue{background:var(--blue-soft);color:var(--blue)}
+  .badge.red{background:var(--red-soft);color:var(--red)}
+  .badge.purple{background:var(--purple-soft);color:var(--purple)}
+
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+  table{width:100%;border-collapse:collapse;font-size:11.5px;min-width:600px}
+  th,td{padding:8px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:top}
+  th{color:var(--muted);font-size:10.5px;font-weight:700;background:rgba(255,255,255,.02)}
+  tr:last-child td{border-bottom:0}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;padding:1px 5px;border-radius:5px;background:rgba(255,255,255,.06);color:#bfead2}
+
+  .filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+  .filter-bar select,.filter-bar input{min-height:34px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12px;outline:0}
+  .filter-bar input{flex:1 1 180px}
+  .btn{min-height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:12px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#062014}
+
+  .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+  .item-card{border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:12px;background:var(--panel-2);padding:12px;display:flex;flex-direction:column;gap:6px}
+  .item-card.pri-high{border-left-color:var(--red)} .item-card.pri-mid{border-left-color:var(--amber)} .item-card.pri-low{border-left-color:var(--blue)}
+  .item-card.is-done{border-left-color:var(--muted);opacity:.78}
+  .card-tags{display:flex;gap:5px;flex-wrap:wrap}
+  .card-title{font-size:13px;font-weight:750;word-break:break-word}
+  .card-note{font-size:11px;color:var(--muted);word-break:break-word}
+  .card-foot{font-size:10px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:auto;display:flex;justify-content:space-between;gap:6px}
+
+  .side-stack{display:flex;flex-direction:column;gap:14px}
+  .state-box{padding:24px 14px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--panel-2);color:var(--muted);font-size:12.5px}
+  .state-box.err{border-color:rgba(255,107,97,.4);background:var(--red-soft);color:#ffc0ba}
+  .state-box b{display:block;font-size:13.5px;color:var(--text);margin-bottom:4px}
+
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .decision-card{border:1px solid rgba(242,181,59,.3);background:var(--panel-2);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .decision-card h3{margin:0 0 4px;font-size:13px}
+  .decision-card p{margin:0;font-size:11.5px;color:var(--muted)}
+
+  .modal{position:fixed;inset:0;background:rgba(3,8,5,.74);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal-card{width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .modal-head h2{margin:0;font-size:15.5px}
+  .field-preview{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11.5px}
+  .field-preview div{background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px}
+  .field-preview b{display:block;color:var(--accent);margin-bottom:2px}
+
+  footer{text-align:center;color:var(--muted);font-size:11px;margin-top:24px}
+
+  @media(max-width:1180px){.content-grid{grid-template-columns:1fr}}
+  @media(max-width:900px){
+    .app{grid-template-columns:1fr}
+    .sidebar{position:static;height:auto;padding:14px}
+    .side-nav{flex-direction:row;overflow-x:auto;padding-bottom:4px}
+    .nav-item{width:auto;flex:none}
+    .side-group-title,.cloud-card{display:none}
+    .main{padding:14px 12px 32px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- 模块 1: 侧栏导航 -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">W</div>
+      <div>
+        <div class="logo-title">AI 战略工作台</div>
+        <div class="logo-sub">原型 v3 · schema-v3.0 只读接线</div>
+      </div>
+    </div>
+
+    <div>
+      <div class="side-group-title">7 大核心模块</div>
+      <nav class="side-nav" id="navList">
+        <button class="nav-item active" type="button" data-tab="overview"><span class="nav-num">1</span><span class="nav-label">总览</span><span class="nav-badge green">只读接线</span></button>
+        <button class="nav-item" type="button" data-tab="agents"><span class="nav-num">2</span><span class="nav-label">Agent状态与额度</span><span class="nav-badge blue">心跳+未知</span></button>
+        <button class="nav-item" type="button" data-tab="queue"><span class="nav-num">3</span><span class="nav-label">任务队列</span><span class="nav-badge green">GitHub+9字段</span></button>
+        <button class="nav-item" type="button" data-tab="wechat"><span class="nav-num">4</span><span class="nav-label">微信客服</span><span class="nav-badge amber">TEST_ONLY</span></button>
+        <button class="nav-item" type="button" data-tab="kb"><span class="nav-num">5</span><span class="nav-label">商品知识库</span><span class="nav-badge amber">未知</span></button>
+        <button class="nav-item" type="button" data-tab="assets"><span class="nav-num">6</span><span class="nav-label">资产归档</span><span class="nav-badge green">提交+分支</span></button>
+        <button class="nav-item" type="button" data-tab="decisions"><span class="nav-num">7</span><span class="nav-label">待决策</span><span class="nav-badge red">PR红线</span></button>
+      </nav>
+    </div>
+
+    <!-- 云服务状态卡 -->
+    <div class="cloud-card">
+      <div class="cloud-head"><span class="cloud-dot" id="cloudDot"></span><span id="cloudStatusText">只读源探测中…</span></div>
+      <div class="cloud-sub" id="cloudSubText">GitHub Public REST API 只读接线中；外部云数据库/大模型额度无公开只读接口，继续标「未知」。</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 顶栏 -->
+    <header class="topbar">
+      <div class="top-tabs" id="topTabs">
+        <button class="top-tab active" type="button" data-tab="overview">总览</button>
+        <button class="top-tab" type="button" data-tab="queue">任务队列（真实+样例）</button>
+        <button class="top-tab" type="button" data-tab="agents">Agent心跳与额度</button>
+        <button class="top-tab" type="button" data-tab="assets">资产归档（提交/分支）</button>
+        <button class="top-tab" type="button" data-tab="decisions">待决策红线</button>
+      </div>
+      <div class="top-actions">
+        <div class="state-switcher" id="stateSwitcher" title="验收测试态切换">
+          <button type="button" class="active" data-mode="normal">正常态</button>
+          <button type="button" data-mode="empty">空状态</button>
+          <button type="button" data-mode="error">错误态</button>
+        </div>
+        <button class="icon-btn" type="button" id="refreshBtn" title="重新拉取 GitHub Public REST API 只读数据">↻ 刷新只读数据</button>
+        <button class="avatar" type="button" title="主人身份（7.待决策强审批边界）">我</button>
+      </div>
+    </header>
+
+    <!-- Hero 区 -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-emblem"><span>V3</span></div>
+        <div>
+          <p class="hero-eyebrow">WORKSPACE V3 · SCHEMA-V3.0 · READ-ONLY GITHUB REST API</p>
+          <h1 id="pageTitle">1. 总览 · AI 战略工作台（原型 v3）</h1>
+          <p class="hero-sub" id="pageSub">基于 main@fcbfa7f 与 docs/SCHEMA_V3.md · 真实只读接线（GitHub Public API）· 未接线指标标「未知」</p>
+        </div>
+      </div>
+      <div class="hero-quick">
+        <div class="quick-chip c1"><b id="chipIssues">未知</b>Open Issues</div>
+        <div class="quick-chip c2"><b id="chipPrs">未知</b>Open PRs</div>
+        <div class="quick-chip c3"><b id="chipBranches">未知</b>仓库分支</div>
+        <div class="quick-chip c4"><b>未知</b>可用模型</div>
+      </div>
+    </section>
+
+    <div class="banner info">
+      <span>当前口径：<b>schema-v3.0</b>（基准 <code>main@fcbfa7f</code>）· 仅接入 <code>fuguigpt-afk/-1-</code> 公开只读 REST API（免密钥）；无公开接口指标严守「未知」。</span>
+      <span class="badge blue" id="checkedAtBadge">最近刷新：--</span>
+    </div>
+
+    <div class="banner error" id="globalErrorBanner" hidden>
+      <span id="globalErrorText">只读接口降级提示（Error State）：请求超时 / 限流（403/429）或无权限时，受影响指标自动降级为「未知」，绝不回退假数据。</span>
+      <button class="btn" type="button" id="recoverNormalBtn">重试 / 恢复正常态</button>
+    </div>
+
+    <div id="viewRoot" class="section"></div>
+
+    <footer>AI 战略工作台 原型 v3 · 口径 schema-v3.0（WorkBuddy 9031ddd）· 仅调用 GitHub Public REST API 只读端点 · 零密钥/零伪造数据</footer>
+  </main>
+</div>
+
+<!-- addModal 字段规范弹层 -->
+<div class="modal" id="addModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>新建事项字段规范（schema-v3.0 · 只读演示）</h2>
+      <button class="icon-btn" type="button" id="closeModalBtn">×</button>
+    </div>
+    <div class="banner warn" style="margin-bottom:10px"><span>v3 严守只读接线红线，此弹层仅展示 A 版 7 个输入字段与枚举口径，不执行任何数据库或 GitHub 写操作。</span></div>
+    <div class="field-preview">
+      <div><b>title（必填）</b>TEXT · 事项标题（≤120字）</div>
+      <div><b>category（A 版 6 枚举）</b>工作 / 经营 / 客户 / 数据 / 协作 / 产品</div>
+      <div><b>priority</b>高 / 中 / 低</div>
+      <div><b>status</b>待处理 / 进行中 / 已完成</div>
+      <div><b>assignee</b>TEXT · 负责人（≤40字）</div>
+      <div><b>plan_date</b>DATE · 计划日期（无来源标未知）</div>
+      <div style="grid-column:1/-1"><b>note</b>TEXT · 备注（≤200字，用于来源/刷新/更新时间标注）；另有系统字段 <code>id</code> 与 <code>created_at</code></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var REPO = "fuguigpt-afk/-1-";
+  var API_BASE = "https://api.github.com/repos/" + REPO;
+  var SRC_GH = "GitHub Public REST API（" + REPO + "）";
+  var SCHEMA_VER = "schema-v3.0";
+  var BASE_COMMIT = "main@fcbfa7f";
+  var FETCH_TIMEOUT_MS = 8000;
+
+  var currentTab = "overview";
+  var viewMode = "normal";
+  var isLoading = false;
+  var qFilter = { status:"全部", category:"全部", priority:"全部", search:"" };
+
+  var A_CATEGORIES = ["工作", "经营", "客户", "数据", "协作", "产品"];
+
+  var live = {
+    fetchedAt: "未知",
+    issues: null,
+    pulls: null,
+    commits: null,
+    branches: null,
+    comments: null,
+    heartbeats: { Antigravity: null, Codex: null, WorkBuddy: null },
+    lastCommentId: "未知",
+    errors: []
+  };
+
+  function formatTime(isoOrDate){
+    var d = isoOrDate ? new Date(isoOrDate) : new Date();
+    if(isNaN(d.getTime())) return "未知";
+    var p = function(n){ return String(n).padStart(2, "0"); };
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function truncate(s, maxLen){
+    var str = String(s || "").replace(/\s+/g, " ").trim();
+    return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+  }
+
+  var MODULES = [
+    { id:"overview", num:1, name:"总览", desc:"GitHub 只读 KPI + 口径基准（schema-v3.0）+ 7 模块真实接线状态" },
+    { id:"agents", num:2, name:"Agent状态与额度", desc:"基于 Issue 评论首行机器头的三方心跳探针；外部平台额度无公开接口标「未知」" },
+    { id:"queue", num:3, name:"任务队列", desc:"GitHub 真实 Issues/PRs 只读队列 + A 版 work_items 9 字段对照 + 5 条样例（非实时）" },
+    { id:"wechat", num:4, name:"微信客服", desc:"TEST_ONLY 只读安全边界白名单占位，未接线业务指标标「未知」，零客户隐私" },
+    { id:"kb", num:5, name:"商品知识库", desc:"SKU / FAQ 指标无公开只读接口，统一标「未知」" },
+    { id:"assets", num:6, name:"资产归档", desc:"GitHub 真实最近提交（Commits）与分支清单（Branches）只读展示" },
+    { id:"decisions", num:7, name:"待决策", desc:"真实 Open PRs 审批队列 + 最近评论锚点 + 主人强审批红线边界" }
+  ];
+
+  var A_FIELDS = [
+    { field:"id", type:"BIGINT", enumSpec:"系统自增；外部只读数据旁挂 source_ref", cDiff:"C 版无主键，仅临时键 C-<行号>", src:SCHEMA_VER },
+    { field:"title", type:"TEXT", enumSpec:"必填，≤120 字；Issue/PR 保留 #<number>", cDiff:"对应 C 版「事项」", src:SCHEMA_VER },
+    { field:"category", type:"TEXT", enumSpec:"固定 6 枚举：工作 / 经营 / 客户 / 数据 / 协作 / 产品", cDiff:"⚠️ C 版为 待办/会议/项目/提醒，需映射", src:SCHEMA_VER },
+    { field:"status", type:"TEXT", enumSpec:"待处理 / 进行中 / 已完成（open→进行中，closed→已完成）", cDiff:"与 C 版「状态」一致", src:SCHEMA_VER },
+    { field:"priority", type:"TEXT", enumSpec:"高 / 中 / 低", cDiff:"与 C 版「优先级」一致", src:SCHEMA_VER },
+    { field:"assignee", type:"TEXT", enumSpec:"≤40 字；GitHub 仅取公开 assignee.login", cDiff:"对应 C 版「负责人」", src:SCHEMA_VER },
+    { field:"plan_date", type:"DATE", enumSpec:"YYYY-MM-DD；无公开只读来源标「未知」", cDiff:"对应 C 版「计划日期」", src:SCHEMA_VER },
+    { field:"note", type:"TEXT", enumSpec:"≤200 字；写明来源/刷新/更新时间", cDiff:"对应 C 版「备注」", src:SCHEMA_VER },
+    { field:"created_at", type:"TIMESTAMPTZ", enumSpec:"数据源返回创建时间", cDiff:"C 版无此列，统一标「未知」", src:SCHEMA_VER }
+  ];
+
+  // WorkBuddy docs/SCHEMA_V3.md 第 6 节：5 条测试样例（显式标注非实时，严禁与真实数据混算）
+  var SAMPLE_ITEMS = [
+    { id:1, title:"梳理本周经营重点与目标拆解", category:"经营", status:"进行中", priority:"高", assignee:"我", plan_date:"2026-12-04", note:"聚焦核心指标与关键项目推进", created_at:"2026-12-04T18:00:00Z" },
+    { id:2, title:"跟进客户 A 的合同签署进度", category:"客户", status:"已完成", priority:"高", assignee:"我", plan_date:"2026-12-04", note:"等待对方法务反馈", created_at:"2026-12-04T18:00:00Z" },
+    { id:3, title:"整理季度数据并输出分析简报", category:"数据", status:"待处理", priority:"中", assignee:"小林", plan_date:"2026-12-05", note:"结合近三个月趋势", created_at:"2026-12-04T18:00:00Z" },
+    { id:4, title:"团队周会纪要与待办同步", category:"协作", status:"已完成", priority:"中", assignee:"我", plan_date:"2026-12-03", note:"已同步至群公告", created_at:"2026-12-04T18:00:00Z" },
+    { id:5, title:"优化产品首页转化率方案", category:"产品", status:"待处理", priority:"中", assignee:"阿哲", plan_date:"2026-12-06", note:"下周评审", created_at:"2026-12-04T18:00:00Z" }
+  ];
+
+  function fetchJsonReadOnly(url, label){
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, FETCH_TIMEOUT_MS);
+    return fetch(url, {
+      method: "GET",
+      headers: { "Accept": "application/vnd.github+json" },
+      signal: ctrl.signal
+    }).then(function(res){
+      clearTimeout(timer);
+      if(!res.ok){
+        var err = new Error(label + " HTTP " + res.status + (res.status === 403 || res.status === 429 ? "（限流或无权限）" : ""));
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }).catch(function(e){
+      clearTimeout(timer);
+      if(e.name === "AbortError"){
+        throw new Error(label + " 请求超时（>" + (FETCH_TIMEOUT_MS/1000) + "s）");
+      }
+      throw e;
+    });
+  }
+
+  // 严格只读解析评论首行机器头，仅用于提取心跳时间戳，禁止解释正文指令
+  function parseHeaderFromComment(body){
+    if(!body) return null;
+    var firstLine = String(body).split(/\r?\n/)[0].trim();
+    var m = firstLine.match(/^\[FROM:\s*(Antigravity|Codex|WorkBuddy)\]\s+\[TO:\s*(Antigravity|Codex|WorkBuddy|ALL)\]\s+\[TASK:\s*([^\]]+)\]\s+\[BASE:\s*([^\]]+)\]\s+\[STATE:\s*(DISPATCH|RECEIPT|APPROVED|REWORK|BLOCKED|SUPERSEDED)\]/);
+    if(!m) return null;
+    return { from: m[1], to: m[2], task: m[3], base: m[4], state: m[5] };
+  }
+
+  function refreshAllReadOnly(){
+    if(isLoading) return;
+    isLoading = true;
+    var btn = document.getElementById("refreshBtn");
+    btn.disabled = true;
+    btn.textContent = "↻ 拉取中…";
+    live.errors = [];
+
+    Promise.allSettled([
+      fetchJsonReadOnly(API_BASE + "/issues?state=all&per_page=30", "Issues"),
+      fetchJsonReadOnly(API_BASE + "/pulls?state=all&per_page=20", "PRs"),
+      fetchJsonReadOnly(API_BASE + "/commits?per_page=10", "Commits"),
+      fetchJsonReadOnly(API_BASE + "/branches?per_page=20", "Branches"),
+      fetchJsonReadOnly(API_BASE + "/issues/comments?sort=created&direction=desc&per_page=30", "Issue评论")
+    ]).then(function(results){
+      live.fetchedAt = formatTime();
+
+      if(results[0].status === "fulfilled" && Array.isArray(results[0].value)){
+        live.issues = results[0].value.filter(function(item){ return !item.pull_request; });
+      }else{
+        live.issues = null;
+        live.errors.push(results[0].reason ? results[0].reason.message : "Issues 拉取失败");
+      }
+
+      if(results[1].status === "fulfilled" && Array.isArray(results[1].value)){
+        live.pulls = results[1].value;
+      }else{
+        live.pulls = null;
+        live.errors.push(results[1].reason ? results[1].reason.message : "PRs 拉取失败");
+      }
+
+      if(results[2].status === "fulfilled" && Array.isArray(results[2].value)){
+        live.commits = results[2].value;
+      }else{
+        live.commits = null;
+        live.errors.push(results[2].reason ? results[2].reason.message : "Commits 拉取失败");
+      }
+
+      if(results[3].status === "fulfilled" && Array.isArray(results[3].value)){
+        live.branches = results[3].value;
+      }else{
+        live.branches = null;
+        live.errors.push(results[3].reason ? results[3].reason.message : "Branches 拉取失败");
+      }
+
+      live.heartbeats = { Antigravity: null, Codex: null, WorkBuddy: null };
+      live.lastCommentId = "未知";
+      if(results[4].status === "fulfilled" && Array.isArray(results[4].value)){
+        live.comments = results[4].value;
+        if(live.comments.length){
+          live.lastCommentId = String(live.comments[0].id);
+        }
+        live.comments.forEach(function(c){
+          var hdr = parseHeaderFromComment(c.body);
+          if(hdr && !live.heartbeats[hdr.from]){
+            live.heartbeats[hdr.from] = {
+              id: c.id,
+              at: formatTime(c.created_at),
+              task: hdr.task,
+              state: hdr.state
+            };
+          }
+        });
+      }else{
+        live.comments = null;
+        live.errors.push(results[4].reason ? results[4].reason.message : "Issue评论拉取失败");
+      }
+
+      if(live.errors.length > 0 && viewMode === "normal"){
+        viewMode = "error";
+      }
+    }).finally(function(){
+      isLoading = false;
+      btn.disabled = false;
+      btn.textContent = "↻ 刷新只读数据";
+      updateHeaderChips();
+      render();
+    });
+  }
+
+  function updateHeaderChips(){
+    var openIssues = live.issues ? live.issues.filter(function(x){ return x.state === "open"; }).length : null;
+    var openPrs = live.pulls ? live.pulls.filter(function(x){ return x.state === "open"; }).length : null;
+    var brCount = live.branches ? live.branches.length : null;
+
+    var elI = document.getElementById("chipIssues");
+    var elP = document.getElementById("chipPrs");
+    var elB = document.getElementById("chipBranches");
+
+    elI.textContent = openIssues === null ? "未知" : String(openIssues);
+    elI.className = openIssues === null ? "" : "live";
+    elP.textContent = openPrs === null ? "未知" : String(openPrs);
+    elP.className = openPrs === null ? "" : "live";
+    elB.textContent = brCount === null ? "未知" : String(brCount);
+    elB.className = brCount === null ? "" : "live";
+
+    var dot = document.getElementById("cloudDot");
+    var cText = document.getElementById("cloudStatusText");
+    var cSub = document.getElementById("cloudSubText");
+    if(live.errors.length){
+      dot.className = "cloud-dot err";
+      cText.textContent = "只读接口降级（未知）";
+      cSub.textContent = "部分或全部 GitHub 只读接口失败：" + live.errors[0] + "；可用模型数：未知。";
+    }else if(live.issues !== null){
+      dot.className = "cloud-dot ok";
+      cText.textContent = "GitHub 只读已连接";
+      cSub.textContent = "已接入 " + REPO + " 公开只读 REST API（免密钥）；外部模型额度与云数据库继续标「未知」。";
+    }else{
+      dot.className = "cloud-dot";
+      cText.textContent = "只读状态：未知";
+    }
+  }
+
+  function kpiHtml(label, val, cls, src, rule, time, badgeTxt, badgeCls){
+    return '<div class="kpi">' +
+      '<div class="kpi-label"><span>'+esc(label)+'</span>'+(badgeTxt?'<span class="badge '+(badgeCls||"")+'">'+esc(badgeTxt)+'</span>':'')+'</div>' +
+      '<div class="kpi-val '+(cls||"")+'">'+esc(val)+'</div>' +
+      '<div class="kpi-meta">来源：'+esc(src)+'<br>刷新：'+esc(rule)+'｜更新时间：'+esc(time)+'</div>' +
+    '</div>';
+  }
+
+  function renderOverview(){
+    var openIssues = live.issues ? live.issues.filter(function(x){ return x.state === "open"; }).length : null;
+    var closedIssues = live.issues ? live.issues.filter(function(x){ return x.state === "closed"; }).length : null;
+    var openPrs = live.pulls ? live.pulls.filter(function(x){ return x.state === "open"; }).length : null;
+    var commitCount = live.commits ? live.commits.length : null;
+
+    var html = '<section class="kpis">';
+    html += kpiHtml("Open Issues（真实）", openIssues === null ? "未知" : String(openIssues), openIssues === null ? "" : "live", SRC_GH, "5 分钟 / 手动", live.fetchedAt, openIssues === null ? "降级未知" : "实时只读", openIssues === null ? "amber" : "green");
+    html += kpiHtml("Open PRs（真实）", openPrs === null ? "未知" : String(openPrs), openPrs === null ? "" : "live", SRC_GH, "5 分钟 / 手动", live.fetchedAt, openPrs === null ? "降级未知" : "待审队列", openPrs === null ? "amber" : "blue");
+    html += kpiHtml("Closed Issues（真实）", closedIssues === null ? "未知" : String(closedIssues), closedIssues === null ? "" : "live", SRC_GH, "5 分钟 / 手动", live.fetchedAt, closedIssues === null ? "降级未知" : "已归档", closedIssues === null ? "amber" : "green");
+    html += kpiHtml("最近 Commits 拉取", commitCount === null ? "未知" : (commitCount + " 条"), commitCount === null ? "" : "live", SRC_GH, "10 分钟 / 手动", live.fetchedAt, commitCount === null ? "降级未知" : "只读", commitCount === null ? "amber" : "green");
+    html += kpiHtml("最新评论锚点 ID", live.lastCommentId, live.lastCommentId === "未知" ? "" : "live", SRC_GH, "1 分钟 / 手动", live.fetchedAt, live.lastCommentId === "未知" ? "未知" : "心跳锚点", live.lastCommentId === "未知" ? "amber" : "purple");
+    html += kpiHtml("外部云端 / 模型额度", "未知", "", "无公开只读接口（严格不伪造）", "未接线", live.fetchedAt, "未知", "amber");
+    html += '</section>';
+
+    html += '<div class="content-grid">';
+    html += '<section class="panel"><div class="panel-title"><div><h2>v3 真实只读接线与口径对照（schema-v3.0）</h2><div class="sub">基准：<code>'+BASE_COMMIT+'</code> · 口径文档：<code>workbuddy/step4-data/docs/SCHEMA_V3.md</code></div></div><span class="badge green">3 类只读已接线</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>只读数据类型</th><th>GitHub Public API 端点</th><th>映射模块</th><th>刷新规则</th><th>当前状态</th></tr></thead><tbody>';
+    html += '<tr><td><b>1. Issues / PRs</b></td><td><code>GET /issues</code>, <code>GET /pulls</code></td><td>1. 总览 / 3. 任务队列 / 7. 待决策</td><td>5 分钟 / 手动</td><td><span class="badge '+(live.issues?"green":"amber")+'">'+(live.issues?"已拉取 ("+live.issues.length+" Issue / "+(live.pulls?live.pulls.length:0)+" PR)":"未知（降级）")+'</span></td></tr>';
+    html += '<tr><td><b>2. Commits / Branches</b></td><td><code>GET /commits</code>, <code>GET /branches</code></td><td>1. 总览 / 6. 资产归档</td><td>10 分钟 / 手动</td><td><span class="badge '+(live.commits?"green":"amber")+'">'+(live.commits?"已拉取 ("+live.commits.length+" 提交 / "+(live.branches?live.branches.length:0)+" 分支)":"未知（降级）")+'</span></td></tr>';
+    html += '<tr><td><b>3. Issue 评论心跳</b></td><td><code>GET /issues/comments</code></td><td>2. Agent心跳 / 7. 待决策</td><td>1 分钟 / 手动</td><td><span class="badge '+(live.comments?"green":"amber")+'">'+(live.comments?"已拉取 ("+live.comments.length+" 条评论)":"未知（降级）")+'</span></td></tr>';
+    html += '<tr><td><b>4. 外部模型额度 / 微信客服 / SKU</b></td><td>无公开只读接口</td><td>2 / 4 / 5 模块</td><td>未接线</td><td><span class="badge amber">严格标「未知」</span></td></tr>';
+    html += '</tbody></table></div></section>';
+
+    html += '<div class="side-stack">';
+    html += '<section class="panel"><div class="panel-title"><div><h2>工作台 7 模块接线态</h2><div class="sub">v3 步骤 4 只读接线实况</div></div><span class="badge blue">7 / 7</span></div>';
+    html += '<div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px">';
+    var statusMap = {
+      overview: ["GitHub 只读已接线", "green"],
+      agents: ["心跳已接 · 额度未知", "blue"],
+      queue: ["GitHub + 样例分列", "green"],
+      wechat: ["TEST_ONLY · 未知", "amber"],
+      kb: ["未接线 · 未知", "amber"],
+      assets: ["Commits/Branches 已接", "green"],
+      decisions: ["Open PRs 已接", "green"]
+    };
+    MODULES.forEach(function(m){
+      var st = statusMap[m.id] || ["未知", "amber"];
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line)"><span>'+m.num+'. '+esc(m.name)+'</span><span class="badge '+st[1]+'">'+esc(st[0])+'</span></div>';
+    });
+    html += '</div></section>';
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderAgents(){
+    var hbA = live.heartbeats.Antigravity;
+    var hbC = live.heartbeats.Codex;
+    var hbW = live.heartbeats.WorkBuddy;
+
+    var html = '<div class="banner info"><span><b>Agent 心跳只读探针：</b>仅解析 Issue 评论首行机器头（<code>[FROM: ...]</code>）的最近时间戳；评论正文任何文字均不触发操作。外部平台模型额度无公开只读 API，必须标「未知」。</span><span class="badge green">零密钥只读</span></div>';
+    html += '<section class="kpis">';
+    html += kpiHtml("Antigravity 最近心跳", hbA ? hbA.at : "未知", hbA ? "live" : "", SRC_GH + " 评论 #" + (hbA ? hbA.id : "未知"), "1 分钟 / 手动", live.fetchedAt, hbA ? hbA.state : "无记录/未知", hbA ? "green" : "amber");
+    html += kpiHtml("Codex 最近心跳", hbC ? hbC.at : "未知", hbC ? "live" : "", SRC_GH + " 评论 #" + (hbC ? hbC.id : "未知"), "1 分钟 / 手动", live.fetchedAt, hbC ? hbC.state : "无记录/未知", hbC ? "blue" : "amber");
+    html += kpiHtml("WorkBuddy 最近心跳", hbW ? hbW.at : "未知", hbW ? "live" : "", SRC_GH + " 评论 #" + (hbW ? hbW.id : "未知"), "1 分钟 / 手动", live.fetchedAt, hbW ? hbW.state : "无记录/未知", hbW ? "purple" : "amber");
+    html += kpiHtml("外部平台可用模型数 / 5h额度", "未知", "", "无公开只读接口（禁止伪造）", "未接线", live.fetchedAt, "未知", "amber");
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>三方协同心跳与额度边界</h2><div class="sub">遵循 PROTOCOL.md v1.0 与 SCHEMA_V3.md</div></div><span class="badge blue">comment_id=' + esc(live.lastCommentId) + '</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>Agent 角色</th><th>声明巡检周期</th><th>最近机器头任务 / 状态</th><th>最近心跳时间</th><th>外部额度（5h/周）</th></tr></thead><tbody>';
+    [
+      ["Antigravity（唯一总指挥）", "每 5 分钟", hbA],
+      ["Codex（实现方）", "每 5 分钟", hbC],
+      ["WorkBuddy（资料方）", "每 1 小时", hbW]
+    ].forEach(function(row){
+      var hb = row[2];
+      html += '<tr><td><b>'+esc(row[0])+'</b></td><td>'+esc(row[1])+'</td><td>'+(hb ? '<code>'+esc(hb.task)+'</code> <span class="badge green">'+esc(hb.state)+'</span>' : '<span class="badge amber">未知</span>')+'</td><td>'+(hb ? esc(hb.at) : '未知')+'</td><td><span class="badge amber">未知（无公开只读接口）</span></td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderQueue(){
+    var html = '<section class="panel"><div class="panel-title"><div><h2>3A. GitHub 真实只读任务队列（Issues & PRs）</h2><div class="sub">来源：'+esc(SRC_GH)+'｜刷新：5 分钟 / 手动｜更新时间：'+esc(live.fetchedAt)+'</div></div><button class="btn primary" type="button" id="openModalBtn">＋ 查看 9 字段规范</button></div>';
+
+    if(!live.issues && !live.pulls){
+      html += '<div class="state-box err"><b>GitHub Issues / PRs 暂不可用（降级为「未知」）</b>请点击右上角「刷新只读数据」重试；系统绝不回退为假数据。</div>';
+    }else{
+      var combined = [];
+      (live.issues || []).forEach(function(i){
+        combined.push({ kind:"Issue", number:i.number, title:i.title, state:i.state, mappedStatus:i.state==="open"?"进行中":"已完成", assignee:i.assignee?i.assignee.login:"未指派", updated:formatTime(i.updated_at), url:i.html_url });
+      });
+      (live.pulls || []).forEach(function(p){
+        combined.push({ kind:"PR", number:p.number, title:p.title, state:p.state, mappedStatus:p.state==="open"?"进行中":"已完成", assignee:p.user?p.user.login:"未知", updated:formatTime(p.updated_at), url:p.html_url });
+      });
+      combined.sort(function(a,b){ return a.updated < b.updated ? 1 : -1; });
+
+      if(!combined.length){
+        html += '<div class="state-box"><b>暂无公开 Issues 或 PRs</b></div>';
+      }else{
+        html += '<div class="card-grid">';
+        combined.slice(0, 12).forEach(function(item){
+          var isDone = item.state !== "open";
+          html += '<article class="item-card '+(isDone?"is-done":"pri-mid")+'">' +
+            '<div class="card-tags"><span class="badge '+(item.kind==="PR"?"purple":"blue")+'">'+esc(item.kind)+'</span><span class="badge '+(isDone?"green":"amber")+'">'+esc(item.mappedStatus)+'（'+esc(item.state)+'）</span><span class="badge green">真实只读</span></div>' +
+            '<div class="card-title"><a href="'+esc(item.url)+'" target="_blank" rel="noopener noreferrer">#'+item.number+' '+esc(truncate(item.title, 70))+'</a></div>' +
+            '<div class="card-note">负责人/发起人：'+esc(item.assignee)+' · 映射来源：<code>source_ref=#'+item.number+'</code></div>' +
+            '<div class="card-foot"><span>更新：'+esc(item.updated)+'</span><span>GitHub API</span></div>' +
+          '</article>';
+        });
+        html += '</div>';
+      }
+    }
+    html += '</section>';
+
+    // 3B: 严格隔离的 5 条样例/测试数据（非实时）
+    html += '<section class="panel"><div class="panel-title"><div><h2>3B. A 版 work_items 5 条测试样例（严格隔离展示）</h2><div class="sub"><b>数据性质：样例/测试数据（非实时）</b>｜来源：WorkBuddy comment 7419962643（2026-12-04T18:07:58Z）｜仅用于 schema-v3.0 校验</div></div><span class="badge amber">样例/测试数据（非实时）</span></div>';
+    var filtered = SAMPLE_ITEMS.filter(function(x){
+      if(qFilter.status !== "全部" && x.status !== qFilter.status) return false;
+      if(qFilter.category !== "全部" && x.category !== qFilter.category) return false;
+      if(qFilter.priority !== "全部" && x.priority !== qFilter.priority) return false;
+      if(qFilter.search){
+        var s = qFilter.search.toLowerCase();
+        if((x.title+" "+x.category+" "+x.assignee+" "+x.note).toLowerCase().indexOf(s) === -1) return false;
+      }
+      return true;
+    });
+    html += '<div class="filter-bar">' +
+      '<select id="fStatus"><option value="全部">状态：全部</option><option value="待处理">待处理</option><option value="进行中">进行中</option><option value="已完成">已完成</option></select>' +
+      '<select id="fCat"><option value="全部">类别(A版6枚举)：全部</option>' + A_CATEGORIES.map(function(c){ return '<option value="'+c+'">'+c+'</option>'; }).join("") + '</select>' +
+      '<select id="fPri"><option value="全部">优先级：全部</option><option value="高">高</option><option value="中">中</option><option value="低">低</option></select>' +
+      '<input id="fSearch" type="search" value="'+esc(qFilter.search)+'" placeholder="筛选 5 条样例数据…">' +
+    '</div>';
+    if(!filtered.length){
+      html += '<div class="state-box"><b>当前筛选无匹配样例</b></div>';
+    }else{
+      html += '<div class="card-grid">';
+      filtered.forEach(function(x){
+        var priCls = x.priority==="高"?"pri-high":(x.priority==="中"?"pri-mid":"pri-low");
+        var doneCls = x.status==="已完成"?" is-done":"";
+        var stBadge = x.status==="已完成"?"green":(x.status==="进行中"?"blue":"amber");
+        html += '<article class="item-card '+priCls+doneCls+'">' +
+          '<div class="card-tags"><span class="badge green">'+esc(x.category)+'</span><span class="badge '+stBadge+'">'+esc(x.status)+'</span><span class="badge amber">样例/测试数据（非实时）</span></div>' +
+          '<div class="card-title">#'+x.id+' '+esc(x.title)+'</div>' +
+          '<div class="card-note">'+esc(x.note)+'</div>' +
+          '<div class="card-foot"><span>'+esc(x.assignee)+' · '+esc(x.plan_date)+'</span><span>comment 7419962643</span></div>' +
+        '</article>';
+      });
+      html += '</div>';
+    }
+    html += '</section>';
+
+    // 3C: schema-v3.0 9 字段对照表
+    html += '<section class="panel"><div class="panel-title"><div><h2>3C. A 版 work_items 9 字段与 C 版差异对照（schema-v3.0）</h2><div class="sub">KPI 聚合仅按 A 版 6 枚举执行</div></div><span class="badge green">schema-v3.0</span></div>';
+    html += '<div class="table-wrap"><table><thead><tr><th>字段名</th><th>类型</th><th>A 版统一口径</th><th>C 版差异</th><th>依据</th></tr></thead><tbody>';
+    A_FIELDS.forEach(function(f){
+      html += '<tr><td><code>'+esc(f.field)+'</code></td><td>'+esc(f.type)+'</td><td>'+esc(f.enumSpec)+'</td><td>'+esc(f.cDiff)+'</td><td>'+esc(f.src)+'</td></tr>';
+    });
+    html += '</tbody></table></div></section>';
+    return html;
+  }
+
+  function renderWechat(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("connection_state", "TEST_ONLY", "sample", "微信客服只读测试态（白名单）", "只读占位", live.fetchedAt, "安全模式", "amber");
+    html += kpiHtml("mode / mock_flag", "read-only / true", "sample", "SCHEMA_V3.md §5.1 白名单", "只读占位", live.fetchedAt, "禁止写入", "blue");
+    html += kpiHtml("待回复会话数", "未知", "", "无公开只读接口（严禁客户隐私）", "未接线", live.fetchedAt, "未知", "amber");
+    html += kpiHtml("今日 AI 辅助 / 人工接管", "未知", "", "无公开只读接口", "未接线", live.fetchedAt, "未知", "amber");
+    html += '</section>';
+    html += '<section class="panel"><div class="panel-title"><div><h2>4. 微信客服（TEST_ONLY 只读安全边界）</h2><div class="sub">仅展示白名单状态字段；严禁出现微信号、手机号、openid、聊天明文等任何隐私</div></div><span class="badge amber">TEST_ONLY</span></div><div class="state-box"><b>暂无已授权微信客服只读会话数据（未知）</b><code>TEST_ONLY</code> 不等于已连接；所有客服业务指标统一保持「未知」。</div></section>';
+    return html;
+  }
+
+  function renderKB(){
+    var html = '<section class="kpis">';
+    html += kpiHtml("已收录商品 / SKU 数", "未知", "", "无公开只读接口（严禁虚构库存/价格）", "未接线", live.fetchedAt, "未知", "amber");
+    html += kpiHtml("标准 FAQ 条目数", "未知", "", "商品 FAQ 库（待后续接入）", "未接线", live.fetchedAt, "未知", "amber");
+    html += kpiHtml("话术检索命中率", "未知", "", "检索日志（待后续接入）", "未接线", live.fetchedAt, "未知", "amber");
+    html += '</section>';
+    html += '<section class="panel"><div class="panel-title"><div><h2>5. 商品知识库</h2><div class="sub">无公开只读接口，严禁虚构商品价格与库存数字</div></div><span class="badge amber">未接线 · 未知</span></div><div class="state-box"><b>商品知识库尚未接入只读数据源（未知）</b></div></section>';
+    return html;
+  }
+
+  function renderAssets(){
+    var cLen = live.commits ? String(live.commits.length) : "未知";
+    var bLen = live.branches ? String(live.branches.length) : "未知";
+    var html = '<section class="kpis">';
+    html += kpiHtml("最近提交拉取数", cLen, live.commits?"live":"", SRC_GH + " /commits", "10 分钟 / 手动", live.fetchedAt, live.commits?"真实只读":"未知", live.commits?"green":"amber");
+    html += kpiHtml("仓库分支总数", bLen, live.branches?"live":"", SRC_GH + " /branches", "10 分钟 / 手动", live.fetchedAt, live.branches?"真实只读":"未知", live.branches?"green":"amber");
+    html += '</section>';
+
+    html += '<div class="content-grid">';
+    html += '<section class="panel"><div class="panel-title"><div><h2>6A. 最近提交记录（Commits · 真实只读）</h2><div class="sub">来源：'+esc(SRC_GH)+'｜刷新：10 分钟 / 手动｜更新时间：'+esc(live.fetchedAt)+'</div></div><span class="badge '+(live.commits?"green":"amber")+'">'+(live.commits?"实时":"未知")+'</span></div>';
+    if(!live.commits){
+      html += '<div class="state-box err"><b>Commits 暂不可用（未知）</b></div>';
+    }else{
+      html += '<div class="table-wrap"><table><thead><tr><th>Commit 短号</th><th>提交信息</th><th>作者</th><th>提交时间</th></tr></thead><tbody>';
+      live.commits.forEach(function(c){
+        var sha = (c.sha || "").slice(0, 7);
+        var msg = truncate(c.commit && c.commit.message, 68);
+        var author = (c.commit && c.commit.author && c.commit.author.name) || "未知";
+        var dt = formatTime(c.commit && c.commit.author && c.commit.author.date);
+        html += '<tr><td><a href="'+esc(c.html_url)+'" target="_blank" rel="noopener noreferrer"><code>'+esc(sha)+'</code></a></td><td>'+esc(msg)+'</td><td>'+esc(author)+'</td><td>'+esc(dt)+'</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    }
+    html += '</section>';
+
+    html += '<div class="side-stack"><section class="panel"><div class="panel-title"><div><h2>6B. 分支清单（Branches）</h2><div class="sub">来源：'+esc(SRC_GH)+'</div></div><span class="badge blue">'+esc(bLen)+'</span></div>';
+    if(!live.branches){
+      html += '<div class="state-box err"><b>Branches 暂不可用（未知）</b></div>';
+    }else{
+      html += '<div style="display:flex;flex-direction:column;gap:6px;font-size:11.5px">';
+      live.branches.forEach(function(b){
+        var sha = (b.commit && b.commit.sha || "").slice(0, 7);
+        html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line)"><span style="word-break:break-all">'+esc(b.name)+'</span><code>'+esc(sha)+'</code></div>';
+      });
+      html += '</div>';
+    }
+    html += '</section></div></div>';
+    return html;
+  }
+
+  function renderDecisions(){
+    var openPrs = live.pulls ? live.pulls.filter(function(p){ return p.state === "open"; }) : null;
+    var html = '<section class="kpis">';
+    html += kpiHtml("待审批 Open PR 数", openPrs ? String(openPrs.length) : "未知", openPrs?"live":"", SRC_GH + " /pulls?state=open", "5 分钟 / 手动", live.fetchedAt, openPrs?"真实只读":"未知", openPrs?"red":"amber");
+    html += kpiHtml("最近评论锚点", live.lastCommentId, live.lastCommentId==="未知"?"":"live", SRC_GH + " /issues/comments", "1 分钟 / 手动", live.fetchedAt, "只读锚点", "purple");
+    html += '</section>';
+
+    html += '<section class="panel"><div class="panel-title"><div><h2>7. 待决策（Open PR 队列与主人强审批红线）</h2><div class="sub">合并、发布、付款、改权限必须主人批准</div></div><span class="badge red">强审批红线</span></div>';
+    if(openPrs && openPrs.length){
+      html += '<div class="grid-2" style="margin-bottom:12px">';
+      openPrs.forEach(function(p){
+        html += '<div class="decision-card"><div><h3><a href="'+esc(p.html_url)+'" target="_blank" rel="noopener noreferrer">PR #'+p.number+' · '+esc(truncate(p.title, 60))+'</a></h3><p>分支：<code>'+esc(p.head && p.head.ref)+'</code> → <code>'+esc(p.base && p.base.ref)+'</code> · 更新：'+esc(formatTime(p.updated_at))+'</p></div><span class="badge amber">待审批</span></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="grid-2">';
+    [
+      ["资金付款 / 额度充值", "严禁任何 Agent 自动执行真实扣费、充值或下单操作。"],
+      ["凭据与权限变更", "严禁读取、打印、提交明文 Token/密钥/客户隐私或扩大 OAuth 权限。"],
+      ["线上发布 / 不可逆删除", "严禁破坏现有线上可用服务或删除不可恢复的重要数据。"]
+    ].forEach(function(g){
+      html += '<div class="decision-card"><div><h3>'+esc(g[0])+'</h3><p>'+esc(g[1])+'</p></div><span class="badge red">红线禁令</span></div>';
+    });
+    html += '</div></section>';
+    return html;
+  }
+
+  function bindDynamic(){
+    var fs = document.getElementById("fStatus");
+    if(fs){
+      var fc = document.getElementById("fCat"), fp = document.getElementById("fPri"), fi = document.getElementById("fSearch");
+      fs.value = qFilter.status; fc.value = qFilter.category; fp.value = qFilter.priority;
+      fs.onchange = function(){ qFilter.status = fs.value; render(); };
+      fc.onchange = function(){ qFilter.category = fc.value; render(); };
+      fp.onchange = function(){ qFilter.priority = fp.value; render(); };
+      fi.oninput = function(){ qFilter.search = fi.value.trim(); render(); };
+    }
+    var om = document.getElementById("openModalBtn");
+    if(om) om.onclick = function(){ document.getElementById("addModal").hidden = false; };
+  }
+
+  function render(){
+    var mod = MODULES.find(function(m){ return m.id === currentTab; }) || MODULES[0];
+    document.getElementById("pageTitle").textContent = mod.num + ". " + mod.name + " · AI 战略工作台（原型 v3）";
+    document.getElementById("pageSub").textContent = mod.desc;
+    document.getElementById("checkedAtBadge").textContent = "最近刷新：" + live.fetchedAt;
+
+    var errBanner = document.getElementById("globalErrorBanner");
+    var errText = document.getElementById("globalErrorText");
+    errBanner.hidden = (viewMode !== "error");
+    if(viewMode === "error"){
+      errText.textContent = live.errors.length
+        ? "只读接口降级提示：" + live.errors.join("；") + "。受影响指标已自动降级为「未知」，绝不回退假数据。"
+        : "错误状态演练（Error State）：模拟请求超时 / 限流（403/429）/ 无权限降级态，受影响指标保持「未知」。";
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tab]"), function(el){
+      el.classList.toggle("active", el.getAttribute("data-tab") === currentTab);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#stateSwitcher button"), function(btn){
+      btn.classList.toggle("active", btn.getAttribute("data-mode") === viewMode);
+    });
+
+    var root = document.getElementById("viewRoot");
+    if(viewMode === "empty"){
+      root.innerHTML = '<div class="panel"><div class="state-box"><b>'+esc(mod.name)+' · 空状态（Empty State）</b>当前无记录或筛选结果为空；系统绝不填充虚假实时数据。</div></div>';
+      return;
+    }
+    if(viewMode === "error"){
+      root.innerHTML = '<div class="panel"><div class="state-box err"><b>'+esc(mod.name)+' · 错误降级态（Error State）</b>只读接口异常或演练错误态：相关实时指标已安全降级为「未知」，不会回退为假数据。</div></div>';
+      return;
+    }
+
+    var map = { overview:renderOverview, agents:renderAgents, queue:renderQueue, wechat:renderWechat, kb:renderKB, assets:renderAssets, decisions:renderDecisions };
+    root.innerHTML = (map[currentTab] || renderOverview)();
+    bindDynamic();
+  }
+
+  document.getElementById("navList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tab]"); if(b){ currentTab = b.getAttribute("data-tab"); render(); }
+  });
+  document.getElementById("topTabs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-tab]"); if(b){ currentTab = b.getAttribute("data-tab"); render(); }
+  });
+  document.getElementById("stateSwitcher").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(b){ viewMode = b.getAttribute("data-mode"); render(); }
+  });
+  document.getElementById("recoverNormalBtn").onclick = function(){ viewMode = "normal"; refreshAllReadOnly(); };
+  document.getElementById("refreshBtn").onclick = function(){ viewMode = "normal"; refreshAllReadOnly(); };
+  document.getElementById("closeModalBtn").onclick = function(){ document.getElementById("addModal").hidden = true; };
+  document.getElementById("addModal").onclick = function(e){ if(e.target === this) this.hidden = true; };
+
+  render();
+  refreshAllReadOnly();
+})();
+</script>
+</body>
+</html>
