@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 战略工作台 · 功能版 v1（按《设计标本 v1》搭建）</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 1. 左侧导航与品牌区 -->
+    <aside class="sidebar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">W</div>
+        <div>
+          <h1 class="brand-title">AI 工作台</h1>
+          <div class="brand-sub">事项 · 数据 · 智能（v1 功能版）</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-group-label">工作管理</div>
+        <nav class="nav-list">
+          <button type="button" class="nav-item active" data-nav="overview">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>总控台</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="board">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>事项计划</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="ai">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a4 4 0 0 1 4 4v2h2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3h2V6a4 4 0 0 1 4-4z"/></svg>
+            <span>AI 指挥中心</span>
+          </button>
+          <button type="button" class="nav-item" data-nav="ext">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>规则与记忆</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="nav-group-label">快捷工具</div>
+        <div class="nav-list">
+          <button type="button" class="nav-item" id="navAddBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>新建事项</span>
+          </button>
+          <button type="button" class="nav-item" id="navTodayBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>今日关注</span>
+          </button>
+          <button type="button" class="nav-item" id="exportJsonBtn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>导出 JSON</span>
+          </button>
+          <label class="nav-item" style="cursor:pointer;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>导入 JSON</span>
+            <input type="file" id="importJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <!-- 10. 数据源与适配器状态卡 -->
+      <div class="cloud-card" id="cloudCard">
+        <div class="cloud-status">
+          <span class="dot warn" id="cloudDot"></span>
+          <span id="cloudTitle">本地 Adapter 模式</span>
+        </div>
+        <div class="cloud-desc" id="cloudDesc">
+          事项存储：LocalStorage（含样例数据）；GitHub 信号：只读待拉取
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧主工作区 -->
+    <div class="main">
+      <!-- 2. 顶栏与标签 -->
+      <header class="topbar">
+        <div class="tab-group" role="tablist" aria-label="工作台视图切换">
+          <button type="button" class="top-tab active" data-tab="overview">总控台</button>
+          <button type="button" class="top-tab" id="tabBoard" data-tab="board">事项看板</button>
+          <button type="button" class="top-tab" id="tabAI" data-tab="ai">AI 指挥中心</button>
+          <button type="button" class="top-tab" id="tabExt" data-tab="ext">规则与记忆</button>
+        </div>
+
+        <div class="topbar-actions">
+          <label for="simStateSelect" class="sr-only" style="position:absolute;left:-9999px;">验收状态切换</label>
+          <select id="simStateSelect" class="state-select" title="验收状态模拟（正常/空/错误/权限/额度）">
+            <option value="normal">验收态：正常</option>
+            <option value="empty">验收态：空状态</option>
+            <option value="error">验收态：网络异常</option>
+            <option value="forbidden">验收态：无权限</option>
+            <option value="quota">验收态：模型额度受限</option>
+          </select>
+          <button type="button" class="icon-btn" id="resetSampleBtn" title="恢复《设计标本 v1》默认 5 条样例数据">重置样例</button>
+          <button type="button" class="icon-btn" id="refreshBtn" aria-label="刷新数据">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span>刷新</span>
+          </button>
+          <button type="button" class="avatar-btn" id="identityBtn" title="当前身份边界说明">我 · 本地演示</button>
+        </div>
+      </header>
+
+      <!-- 错误条 -->
+      <div class="error-banner" id="errorBanner" role="alert" hidden>
+        <span id="errorText"></span>
+        <button type="button" class="btn-secondary" id="dismissErrorBtn">关闭</button>
+      </div>
+
+      <main class="workspace-body">
+        <!-- 3. Hero 区 -->
+        <section class="hero" id="heroSection">
+          <div>
+            <div class="hero-badge">AI 战略工作台 · 第一步功能版（标本 A 基准）</div>
+            <h2 class="hero-title" id="heroGreeting">你好，工作台已就绪</h2>
+            <p class="hero-sub" id="heroDate">--</p>
+          </div>
+          <div class="hero-chips" id="heroChips"></div>
+        </section>
+
+        <!-- 4. 六项 KPI 指标卡 -->
+        <section class="kpis" id="kpisSection" aria-label="核心指标"></section>
+
+        <!-- 5 & 6 & 7 & 8. 主内容双栏 -->
+        <div class="content-grid" id="mainWorkspaceGrid">
+          <!-- 左列：事项看板 -->
+          <section class="panel" id="boardPanel" aria-label="事项看板">
+            <div class="panel-head">
+              <h3 class="panel-title">事项看板</h3>
+              <button type="button" class="btn-primary" id="addBtn">+ 新建事项</button>
+            </div>
+
+            <div class="toolbar">
+              <div class="toolbar-row">
+                <div class="seg-tabs" id="statusTabs"></div>
+                <input type="search" id="searchInput" class="search-input" placeholder="搜索标题、负责人或备注（快捷键 /）" aria-label="搜索事项" />
+              </div>
+              <div class="chip-row" id="categoryChips"></div>
+              <div class="chip-row" id="priorityChips"></div>
+            </div>
+
+            <div class="card-list" id="cardList"></div>
+          </section>
+
+          <!-- 右侧栏：AI 指挥中心 + 今日任务 + 趋势与协作信号 -->
+          <div class="side-col">
+            <!-- 6. AI 指挥中心 -->
+            <section class="panel" id="aiPanel" aria-label="AI 指挥中心">
+              <div class="panel-head">
+                <h3 class="panel-title">AI 指挥中心</h3>
+                <button type="button" class="btn-secondary" id="clearChatBtn">清空对话</button>
+              </div>
+              <div class="ai-controls">
+                <select id="modelSelect" class="state-select" aria-label="选择模型"></select>
+                <div class="role-row" id="roleRow"></div>
+              </div>
+              <div class="chat-log" id="chatLog" aria-live="polite"></div>
+              <div class="quick-qs" id="quickQs"></div>
+              <div class="ai-input-row">
+                <textarea id="aiInput" class="ai-textarea" placeholder="输入问题（Enter 发送，Shift+Enter 换行）"></textarea>
+                <button type="button" class="btn-primary" id="aiSendBtn">发送</button>
+              </div>
+            </section>
+
+            <!-- 7. 今日到期任务 -->
+            <section class="panel" id="todayPanel" aria-label="今日任务">
+              <div class="panel-head">
+                <h3 class="panel-title">今日任务</h3>
+                <span class="badge" id="todayCountBadge">0 项</span>
+              </div>
+              <div class="today-list" id="todayList"></div>
+            </section>
+
+            <!-- 8. 今日事项概览 & GitHub 只读协作信号 -->
+            <section class="panel" id="trendPanel" aria-label="近 7 日趋势与协作信号">
+              <div class="panel-head">
+                <h3 class="panel-title">近 7 日趋势 &amp; 协作信号</h3>
+                <span class="badge" id="trendSourceBadge">本地聚合</span>
+              </div>
+              <div class="trend-wrap" id="trendWrap"></div>
+              <div class="gh-list" id="ghSignalList"></div>
+            </section>
+          </div>
+        </div>
+
+        <!-- 扩展视图：规则、记忆与时间量化（B 版实体本地管理） -->
+        <section class="panel" id="extSection" hidden aria-label="规则与记忆管理">
+          <div class="panel-head">
+            <h3 class="panel-title">本地扩展模块（记忆 / 定时规则 / 时间量化 · 未上云演示）</h3>
+            <button type="button" class="btn-secondary" id="backToMainBtn">返回总控台</button>
+          </div>
+          <div class="ext-grid">
+            <div class="panel" style="background:var(--panel-2);">
+              <div class="panel-head">
+                <h4 class="panel-title">Agent 长期记忆</h4>
+                <button type="button" class="btn-secondary" id="addMemoryBtn">+ 新增记忆</button>
+              </div>
+              <div class="card-list" id="memoryList"></div>
+            </div>
+            <div class="panel" style="background:var(--panel-2);">
+              <div class="panel-head">
+                <h4 class="panel-title">AI 定时规则</h4>
+                <button type="button" class="btn-secondary" id="addRuleBtn">+ 新增规则</button>
+              </div>
+              <div class="card-list" id="ruleList"></div>
+            </div>
+            <div class="panel" style="background:var(--panel-2);">
+              <div class="panel-head">
+                <h4 class="panel-title">时间量化记录</h4>
+                <button type="button" class="btn-secondary" id="addTimeLogBtn">+ 记录专注</button>
+              </div>
+              <div class="card-list" id="timeLogList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <span>AI 战略工作台 · 第一步功能版 v1（遵循《设计标本 v1》与三方协作协议 · 未接入真实云库/LLM）</span>
+        <span id="footerSyncInfo">最后刷新：--</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- 9. 新建/编辑事项弹窗 -->
+  <div class="modal-backdrop" id="addModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="panel-head">
+        <h3 class="panel-title" id="modalTitle">新建事项</h3>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="关闭弹窗">×</button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editItemId" />
+        <div class="form-grid">
+          <div class="field full">
+            <label for="fTitle">事项标题 *</label>
+            <input type="text" id="fTitle" maxlength="120" required placeholder="例如：完成第二步高保真 UI 评审" />
+          </div>
+          <div class="field">
+            <label for="fCategory">类别</label>
+            <select id="fCategory"></select>
+          </div>
+          <div class="field">
+            <label for="fStatus">状态</label>
+            <select id="fStatus"></select>
+          </div>
+          <div class="field">
+            <label for="fPriority">优先级</label>
+            <select id="fPriority"></select>
+          </div>
+          <div class="field">
+            <label for="fAssignee">负责人（≤40字）</label>
+            <input type="text" id="fAssignee" maxlength="40" placeholder="我" />
+          </div>
+          <div class="field full">
+            <label for="fPlanDate">计划日期</label>
+            <input type="date" id="fPlanDate" />
+          </div>
+          <div class="field full">
+            <label for="fNote">备注（≤200字）</label>
+            <textarea id="fNote" maxlength="200" rows="2" placeholder="补充背景、依赖或验收口径"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot" style="margin-top:14px;">
+          <button type="button" class="btn-secondary" id="cancelModalBtn">取消</button>
+          <button type="submit" class="btn-primary" id="saveItemBtn">保存事项</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 删除二次确认弹窗 -->
+  <div class="modal-backdrop" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" style="max-width:400px;">
+      <h3 class="panel-title" id="confirmTitle">确认删除事项</h3>
+      <p id="confirmText" style="margin:0;color:var(--muted);font-size:13px;">确定要删除该事项吗？此操作仅影响本地存储数据。</p>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" id="cancelConfirmBtn">取消</button>
+        <button type="button" class="btn-danger" id="okConfirmBtn">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
