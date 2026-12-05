@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 战略经营作战舱 · v5（Dark Liquid Glass）</title>
+<style>
+  :root, [data-theme="dark"] {
+    --bg-deep:#040812;
+    --bg-mid:#071222;
+    --glass:rgba(12, 22, 36, .62);
+    --glass-2:rgba(17, 30, 48, .74);
+    --glass-hover:rgba(24, 41, 64, .84);
+    --silver-border:rgba(203, 213, 225, .17);
+    --silver-hi:rgba(241, 245, 249, .15);
+    --shadow-3d:0 20px 44px rgba(0, 0, 0, .52), 0 4px 14px rgba(0, 0, 0, .34), inset 0 1px 0 var(--silver-hi);
+
+    --ink:#f1f5f9;
+    --ink-2:#cbd5e1;
+    --ink-3:#8aa0b8;
+    --line:rgba(203, 213, 225, .10);
+
+    --ice:#38bdf8;
+    --ice-soft:rgba(56, 189, 248, .15);
+    --ice-glow:0 0 18px rgba(56, 189, 248, .35);
+    --emerald:#22c55e;
+    --emerald-soft:rgba(34, 197, 94, .16);
+    --emerald-glow:0 0 16px rgba(34, 197, 94, .30);
+    --amber:#f59e0b;
+    --amber-soft:rgba(245, 158, 11, .16);
+    --red:#ef4444;
+    --red-soft:rgba(239, 68, 68, .18);
+
+    --grid-line:rgba(56, 189, 248, .08);
+    --radius:18px;
+    --radius-sm:12px;
+  }
+
+  [data-theme="light"] {
+    --bg-deep:#e8eff7;
+    --bg-mid:#f3f7fc;
+    --glass:rgba(255, 255, 255, .68);
+    --glass-2:rgba(255, 255, 255, .86);
+    --glass-hover:rgba(255, 255, 255, .94);
+    --silver-border:rgba(15, 23, 42, .11);
+    --silver-hi:rgba(255, 255, 255, .95);
+    --shadow-3d:0 16px 36px rgba(15, 23, 42, .08), inset 0 1px 0 var(--silver-hi);
+
+    --ink:#0f172a;
+    --ink-2:#334155;
+    --ink-3:#64748b;
+    --line:rgba(15, 23, 42, .09);
+
+    --ice:#0284c7;
+    --ice-soft:rgba(2, 132, 199, .12);
+    --ice-glow:0 0 14px rgba(2, 132, 199, .22);
+    --emerald:#15803d;
+    --emerald-soft:rgba(21, 128, 61, .12);
+    --emerald-glow:0 0 12px rgba(21, 128, 61, .20);
+    --amber:#b45309;
+    --amber-soft:rgba(245, 158, 11, .15);
+    --red:#dc2626;
+    --red-soft:rgba(220, 38, 38, .13);
+    --grid-line:rgba(2, 132, 199, .08);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%;overflow-x:hidden}
+  body{
+    min-height:100vh;
+    color:var(--ink);
+    background:
+      radial-gradient(900px circle at 52% -8%, rgba(56, 189, 248, .13), transparent 58%),
+      radial-gradient(640px circle at 12% 88%, rgba(34, 197, 94, .09), transparent 55%),
+      linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 52%, var(--bg-deep) 100%);
+    background-attachment:fixed;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;
+    font-size:13.5px;line-height:1.48;letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button,input,select{font:inherit;color:inherit}
+  button,a{cursor:pointer}
+  button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ice);outline-offset:2px}
+  .mono{font-family:"SF Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+  .svg-ico{width:15px;height:15px;flex:none;display:inline-block}
+
+  /* 磨砂玻璃与 2.5D 悬浮卡片 */
+  .panel{
+    background:var(--glass);
+    backdrop-filter:blur(22px) saturate(165%);
+    -webkit-backdrop-filter:blur(22px) saturate(165%);
+    border:1px solid var(--silver-border);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-3d);
+    min-width:0;
+  }
+
+  /* ================= 作战舱总栅格：左导航 + 主战区 ================= */
+  .cockpit{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+
+  /* 1. 左侧全局导航 */
+  .rail{
+    position:sticky;top:0;height:100vh;overflow-y:auto;
+    padding:18px 12px;
+    background:var(--glass-2);
+    backdrop-filter:blur(26px) saturate(175%);
+    -webkit-backdrop-filter:blur(26px) saturate(175%);
+    border-right:1px solid var(--silver-border);
+    display:flex;flex-direction:column;gap:16px;
+  }
+  .brand{display:flex;align-items:center;gap:10px;padding:2px 6px}
+  .brand-mark{
+    width:36px;height:36px;border-radius:11px;flex:none;
+    background:linear-gradient(145deg, rgba(56,189,248,.24), rgba(34,197,94,.22));
+    border:1px solid rgba(56,189,248,.42);
+    color:var(--ice);font-weight:800;font-size:13px;
+    display:grid;place-items:center;box-shadow:var(--ice-glow);
+  }
+  .brand-title{font-size:14.5px;font-weight:750;letter-spacing:-.01em}
+  .brand-sub{font-size:11px;color:var(--ink-3)}
+
+  .rail-search{
+    position:relative;
+  }
+  .rail-search input{
+    width:100%;height:34px;border-radius:10px;
+    border:1px solid var(--silver-border);background:rgba(0,0,0,.18);
+    padding:0 36px 0 30px;font-size:12px;outline:none;
+  }
+  [data-theme="light"] .rail-search input{background:rgba(15,23,42,.04)}
+  .rail-search input:focus{border-color:var(--ice)}
+  .rail-search .ico{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--ink-3);display:flex}
+  .rail-search .kbd{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:10px;color:var(--ink-3);padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+
+  .rail-sec{font-size:10.5px;color:var(--ink-3);letter-spacing:.1em;padding:0 8px;margin-bottom:5px;text-transform:uppercase}
+  .rail-nav{display:flex;flex-direction:column;gap:3px}
+  .nav-btn{
+    display:flex;align-items:center;gap:9px;min-height:36px;padding:0 10px;border-radius:10px;
+    border:1px solid transparent;background:transparent;color:var(--ink-2);
+    font-size:12.5px;font-weight:600;text-align:left;width:100%;transition:all .16s;
+  }
+  .nav-btn:hover{background:var(--glass-hover);color:var(--ink)}
+  .nav-btn.active{
+    background:var(--ice-soft);border-color:rgba(56,189,248,.34);color:var(--ice);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .nav-dot{width:6px;height:6px;border-radius:50%;margin-left:auto;flex:none}
+  .nav-dot.ok{background:var(--emerald);box-shadow:var(--emerald-glow)}
+  .nav-dot.warn{background:var(--amber)}
+  .nav-dot.err{background:var(--red)}
+
+  .rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+  .rail-pill{
+    height:34px;border-radius:10px;border:1px solid var(--silver-border);background:var(--glass);
+    display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;color:var(--ink-2);
+  }
+  .rail-pill:hover{border-color:var(--ice);color:var(--ice)}
+  .rail-pill.primary{background:var(--emerald);border-color:var(--emerald);color:#041f0e;box-shadow:var(--emerald-glow)}
+  .rail-pill.primary:hover{filter:brightness(1.06);color:#041f0e}
+
+  /* ================= 主战区 ================= */
+  .stage{
+    min-width:0;padding:16px 20px 22px;
+    display:flex;flex-direction:column;gap:14px;
+  }
+
+  /* 顶部状态条 */
+  .headbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .head-left h1{font-size:20px;font-weight:750;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .live-chip{
+    font-size:11px;font-weight:650;padding:2px 9px;border-radius:999px;
+    background:var(--emerald-soft);color:var(--emerald);border:1px solid rgba(34,197,94,.3);
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .live-chip i{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:var(--emerald-glow)}
+  .head-left p{font-size:12px;color:var(--ink-3);margin-top:2px}
+  .head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .seg{display:inline-flex;background:var(--glass-2);border:1px solid var(--silver-border);border-radius:10px;padding:3px;gap:2px}
+  .seg button{height:28px;padding:0 10px;border-radius:7px;border:0;background:transparent;color:var(--ink-3);font-size:11.5px;font-weight:600}
+  .seg button.active{background:var(--ice-soft);color:var(--ice)}
+  .btn-sm{
+    height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--silver-border);
+    background:var(--glass-2);color:var(--ink);font-size:12px;font-weight:600;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn-sm:hover{border-color:var(--ice);color:var(--ice)}
+
+  .err-bar{
+    padding:10px 14px;border-radius:12px;background:var(--red-soft);border:1px solid rgba(239,68,68,.35);
+    color:var(--red);font-size:12.5px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+
+  /* 2. 顶部核心指标（6 张 2.5D 悬浮玻璃 KPI） */
+  .kpi-row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+  .kpi{
+    padding:13px 14px;position:relative;overflow:hidden;
+    transition:transform .2s,border-color .2s;
+  }
+  .kpi:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.38)}
+  .kpi::before{
+    content:"";position:absolute;top:0;left:14px;right:14px;height:2px;border-radius:999px;
+    background:linear-gradient(90deg, transparent, var(--kpi-glow, var(--ice)), transparent);opacity:.7;
+  }
+  .kpi.ok{--kpi-glow:var(--emerald)}
+  .kpi.warn{--kpi-glow:var(--amber)}
+  .kpi.risk{--kpi-glow:var(--red)}
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--ink-3);font-weight:600}
+  .kpi-val{font-size:25px;font-weight:750;margin-top:6px;line-height:1.15;letter-spacing:-.03em}
+  .kpi.ok .kpi-val{color:var(--emerald)}
+  .kpi.warn .kpi-val{color:var(--amber);font-size:20px}
+  .kpi.risk .kpi-val{color:var(--red)}
+  .kpi-val small{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:3px}
+  .kpi-sub{font-size:11px;color:var(--ink-3);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 状态标签 */
+  .badge{font-size:10.5px;font-weight:650;padding:1.5px 7px;border-radius:999px;background:var(--line);color:var(--ink-2);white-space:nowrap}
+  .badge.ok{background:var(--emerald-soft);color:var(--emerald)}
+  .badge.warn{background:var(--amber-soft);color:var(--amber)}
+  .badge.risk{background:var(--red-soft);color:var(--red)}
+  .badge.ice{background:var(--ice-soft);color:var(--ice)}
+
+  /* ================= 3+4+5. 中部三栏核心作战区 ================= */
+  .core-grid{display:grid;grid-template-columns:300px minmax(0,1fr) 320px;gap:14px;align-items:stretch}
+
+  .panel-hd{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:14px 16px 10px;border-bottom:1px solid var(--line);
+  }
+  .panel-hd h2{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .panel-hd .sub{font-size:11px;color:var(--ink-3)}
+  .panel-bd{padding:12px}
+
+  /* 3. 中左：任务列表 */
+  .task-scroll{display:flex;flex-direction:column;gap:8px;max-height:430px;overflow-y:auto;padding-right:2px}
+  .task-card{
+    display:block;text-decoration:none;color:inherit;
+    padding:11px 12px;border-radius:var(--radius-sm);
+    background:var(--glass-2);border:1px solid var(--line);
+    border-left:3px solid var(--ice);transition:all .16s;
+  }
+  .task-card:hover{background:var(--glass-hover);border-color:rgba(56,189,248,.4);transform:translateX(2px)}
+  .task-card.sample{border-left-color:var(--amber)}
+  .task-card.local{border-left-color:var(--emerald)}
+  .task-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+  .task-title{font-size:12.5px;font-weight:650;line-height:1.35}
+  .task-meta{font-size:11px;color:var(--ink-3);margin-top:4px;display:flex;justify-content:space-between;gap:6px}
+
+  /* 4. 中央：2.5D 三维业务事实链（视觉核心） */
+  .chain-panel{display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .chain-stage{
+    position:relative;flex:1;min-height:430px;padding:18px 16px;
+    display:flex;flex-direction:column;justify-content:center;
+    overflow:hidden;
+  }
+  /* 2.5D 空间透视网格地板（克制景深，不影响文字清晰度） */
+  .chain-floor{
+    position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  }
+  .chain-floor::before{
+    content:"";position:absolute;left:-20%;right:-20%;top:18%;bottom:-30%;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:44px 44px;
+    transform:perspective(560px) rotateX(56deg);
+    transform-origin:center 40%;
+    mask-image:radial-gradient(ellipse 72% 65% at 50% 45%, #000 35%, transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse 72% 65% at 50% 45%, #000 35%, transparent 100%);
+  }
+
+  .chain-svg{
+    position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;
+  }
+  .link-base{fill:none;stroke:rgba(56,189,248,.22);stroke-width:1.8}
+  .link-glow{fill:none;stroke:var(--ice);stroke-width:2.2;filter:drop-shadow(0 0 6px rgba(56,189,248,.65));opacity:.45;transition:opacity .2s}
+  .link-glow.lit{opacity:1;stroke-width:2.8}
+
+  .node-grid{
+    position:relative;z-index:2;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px;
+  }
+  .fact-node{
+    position:relative;text-align:left;
+    padding:13px 13px 12px;border-radius:15px;
+    background:var(--glass-2);
+    border:1px solid var(--silver-border);
+    box-shadow:0 16px 32px rgba(0,0,0,.44), inset 0 1px 0 var(--silver-hi);
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+  }
+  .fact-node:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.5)}
+  .fact-node.selected{
+    transform:translateY(-4px);
+    border-color:var(--ice);
+    box-shadow:0 18px 38px rgba(0,0,0,.52), var(--ice-glow), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  .fact-node::after{
+    content:"";position:absolute;top:0;left:16px;right:16px;height:2px;border-radius:999px;
+    background:var(--node-color, var(--ice));
+  }
+  .fact-node.ok{--node-color:var(--emerald)}
+  .fact-node.warn{--node-color:var(--amber)}
+  .fact-node.risk{--node-color:var(--red)}
+  .node-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+  .node-step{font-size:10px;color:var(--ice);font-weight:700;letter-spacing:.06em}
+  .node-name{font-size:13.5px;font-weight:750;margin-bottom:4px}
+  .node-metric{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+  .fact-node.ok .node-metric{color:var(--emerald)}
+  .fact-node.warn .node-metric{color:var(--amber);font-size:15.5px}
+  .fact-node.risk .node-metric{color:var(--red)}
+  .node-src{font-size:10.5px;color:var(--ink-3);line-height:1.35}
+
+  .chain-legend{
+    position:relative;z-index:2;margin-top:16px;
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:8px 12px;border-radius:10px;background:rgba(0,0,0,.22);border:1px solid var(--line);
+    font-size:11px;color:var(--ink-3);
+  }
+  [data-theme="light"] .chain-legend{background:rgba(15,23,42,.04)}
+  .legend-dots{display:flex;gap:12px;flex-wrap:wrap}
+  .legend-dots span{display:inline-flex;align-items:center;gap:5px}
+  .legend-dots i{width:7px;height:7px;border-radius:50%}
+
+  /* 5. 右侧：AI 智能分析与行动建议 */
+  .ai-panel{display:flex;flex-direction:column}
+  .ai-body{padding:12px 14px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .ai-focus{
+    padding:11px 12px;border-radius:12px;
+    background:linear-gradient(135deg, rgba(56,189,248,.11), rgba(34,197,94,.06));
+    border:1px solid rgba(56,189,248,.26);
+  }
+  .ai-focus-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+  .ai-focus-hd b{font-size:12.5px;color:var(--ice)}
+  .ai-focus p{font-size:12px;color:var(--ink-2);line-height:1.52}
+
+  .ai-block{padding:10px 12px;border-radius:12px;background:var(--glass-2);border:1px solid var(--line)}
+  .ai-block h3{font-size:11.5px;color:var(--ink-3);margin-bottom:6px;letter-spacing:.04em}
+  .action-list{display:flex;flex-direction:column;gap:7px}
+  .action-item{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 9px;border-radius:10px;background:rgba(0,0,0,.16);border:1px solid var(--line);
+  }
+  [data-theme="light"] .action-item{background:rgba(15,23,42,.03)}
+  .action-item .atx{font-size:12px;line-height:1.35;min-width:0}
+  .action-item .atx b{display:block;font-size:12px;color:var(--ink)}
+  .action-item .atx span{font-size:11px;color:var(--ink-3)}
+  .act-btn{
+    flex:none;height:28px;padding:0 10px;border-radius:8px;border:1px solid rgba(56,189,248,.35);
+    background:var(--ice-soft);color:var(--ice);font-size:11px;font-weight:650;
+  }
+  .act-btn:hover{background:var(--ice);color:#04121e}
+
+  .ai-cmd{
+    margin-top:auto;padding:10px 12px;border-top:1px solid var(--line);
+    display:flex;gap:7px;
+  }
+  .ai-cmd input{
+    flex:1;min-width:0;height:34px;border-radius:10px;border:1px solid var(--silver-border);
+    background:rgba(0,0,0,.22);padding:0 11px;font-size:12px;outline:none;
+  }
+  [data-theme="light"] .ai-cmd input{background:rgba(15,23,42,.04)}
+  .ai-cmd input:focus{border-color:var(--ice)}
+  .ai-cmd button{
+    height:34px;padding:0 12px;border-radius:10px;border:0;
+    background:var(--ice);color:#04121e;font-size:12px;font-weight:750;
+  }
+
+  /* 6. 底部：关键节点时间线 */
+  .timeline-panel .panel-bd{padding:12px 16px 14px}
+  .tl-track{
+    position:relative;display:grid;grid-template-columns:repeat(6,minmax(160px,1fr));gap:12px;
+    overflow-x:auto;padding-top:18px;
+  }
+  .tl-track::before{
+    content:"";position:absolute;top:7px;left:8px;right:8px;height:2px;
+    background:linear-gradient(90deg, var(--emerald), var(--ice), rgba(56,189,248,.18));
+  }
+  .tl-node{
+    position:relative;padding:10px 11px;border-radius:12px;
+    background:var(--glass-2);border:1px solid var(--line);
+  }
+  .tl-node::before{
+    content:"";position:absolute;top:-15px;left:14px;width:10px;height:10px;border-radius:50%;
+    background:var(--ice);border:2px solid var(--bg-deep);box-shadow:var(--ice-glow);
+  }
+  .tl-node:first-child::before{background:var(--emerald);box-shadow:var(--emerald-glow)}
+  .tl-sha{font-size:11px;color:var(--ice);font-weight:700}
+  .tl-msg{font-size:12px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tl-time{font-size:10.5px;color:var(--ink-3);margin-top:3px}
+
+  /* 弹层与 Toast */
+  .modal{position:fixed;inset:0;background:rgba(2,6,14,.62);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}
+  .modal-card{width:100%;max-width:420px;padding:20px}
+  .modal-card h3{font-size:15.5px;margin-bottom:12px}
+  .modal-card label{display:block;font-size:12px;color:var(--ink-2);margin-bottom:10px}
+  .modal-card input,.modal-card select{
+    width:100%;height:36px;margin-top:4px;border-radius:10px;border:1px solid var(--silver-border);
+    background:var(--glass-2);padding:0 11px;font-size:12.5px;outline:none;
+  }
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:rgba(15,23,42,.94);border:1px solid var(--silver-border);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;opacity:0;transition:all .2s;pointer-events:none;z-index:80}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .state-box{padding:44px 20px;text-align:center;color:var(--ink-2)}
+  .state-box b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+
+  @media (max-width:1320px){
+    .kpi-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .core-grid{grid-template-columns:280px minmax(0,1fr)}
+    .ai-panel{grid-column:1/-1}
+  }
+  @media (max-width:960px){
+    .cockpit{grid-template-columns:1fr}
+    .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--silver-border)}
+    .rail-nav{flex-direction:row;overflow-x:auto}
+    .nav-btn{width:auto;flex:none}
+    .rail-sec,.rail-foot{display:none}
+    .core-grid{grid-template-columns:1fr}
+    .node-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:600px){
+    .stage{padding:12px}
+    .kpi-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .node-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+  }
+</style>
+</head>
+<body>
+<div class="cockpit">
+  <!-- ============ 1. 左侧全局导航 ============ -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand-mark">AI</div>
+      <div>
+        <div class="brand-title">经营作战舱</div>
+        <div class="brand-sub">Dark Liquid Glass · v5</div>
+      </div>
+    </div>
+
+    <div class="rail-search">
+      <span class="ico" aria-hidden="true">
+        <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </span>
+      <input id="q" type="search" aria-label="全局检索" placeholder="检索任务/提交…">
+      <span class="kbd">⌘K</span>
+    </div>
+
+    <div>
+      <div class="rail-sec">作战模块（7）</div>
+      <nav class="rail-nav" id="railNav">
+        <button class="nav-btn active" type="button" data-focus="all"><span>总览作战舱</span><i class="nav-dot ok"></i></button>
+        <button class="nav-btn" type="button" data-focus="agents"><span>Agent 状态与额度</span><i class="nav-dot ok"></i></button>
+        <button class="nav-btn" type="button" data-focus="queue"><span>任务队列</span><i class="nav-dot ok"></i></button>
+        <button class="nav-btn" type="button" data-focus="wechat"><span>微信客服</span><i class="nav-dot warn"></i></button>
+        <button class="nav-btn" type="button" data-focus="kb"><span>商品知识库</span><i class="nav-dot warn"></i></button>
+        <button class="nav-btn" type="button" data-focus="assets"><span>资产归档</span><i class="nav-dot ok"></i></button>
+        <button class="nav-btn" type="button" data-focus="decisions"><span>待决策红线</span><i class="nav-dot err"></i></button>
+      </nav>
+    </div>
+
+    <div class="rail-foot">
+      <button class="rail-pill primary" id="openEntryBtn" type="button">＋ 快速录入复盘</button>
+      <button class="rail-pill" id="themeBtn" type="button">切换日间玻璃</button>
+    </div>
+  </aside>
+
+  <!-- ============ 右侧主战区 ============ -->
+  <main class="stage">
+    <header class="headbar">
+      <div class="head-left">
+        <h1>AI 战略经营作战舱 <span class="live-chip"><i></i><span id="syncText">只读同步中</span></span></h1>
+        <p>左侧全局导航 · 中央 2.5D 业务事实链 · 右侧 AI 决策中枢 · 未接线经营指标严守「未知」</p>
+      </div>
+      <div class="head-right">
+        <div class="seg" id="modeSeg" role="group" aria-label="验收状态切换">
+          <button type="button" class="active" data-mode="normal">正常态</button>
+          <button type="button" data-mode="empty">空状态</button>
+          <button type="button" data-mode="error">错误态</button>
+        </div>
+        <button class="btn-sm" id="refreshBtn" type="button">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          <span>刷新只读源</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="err-bar" id="errBar" hidden role="alert">
+      <span id="errText">模拟错误状态：上游只读数据源异常，系统已降级并禁止展示伪造实时数字。</span>
+      <button class="btn-sm" id="recoverBtn" type="button">恢复正常态</button>
+    </div>
+
+    <div id="stateOverride" class="panel state-box" hidden></div>
+
+    <div id="cockpitMain" style="display:flex;flex-direction:column;gap:14px">
+      <!-- ============ 2. 顶部核心指标 ============ -->
+      <section class="kpi-row">
+        <div class="panel kpi risk">
+          <div class="kpi-top"><span>待我决策</span><span class="badge risk">风险红线</span></div>
+          <div class="kpi-val mono" id="kDecisions">--<small>项</small></div>
+          <div class="kpi-sub" id="kDecisionsSub">Open PR + 强审批项</div>
+        </div>
+        <div class="panel kpi ok">
+          <div class="kpi-top"><span>实时任务单</span><span class="badge ok">正常只读</span></div>
+          <div class="kpi-val mono" id="kIssues">--<small>条</small></div>
+          <div class="kpi-sub" id="kIssuesSub">GitHub Open Issues</div>
+        </div>
+        <div class="panel kpi ok">
+          <div class="kpi-top"><span>归档资产分支</span><span class="badge ice">实时只读</span></div>
+          <div class="kpi-val mono" id="kBranches">--<small>个</small></div>
+          <div class="kpi-sub" id="kBranchesSub">GitHub Branches</div>
+        </div>
+        <div class="panel kpi ok">
+          <div class="kpi-top"><span>本地复盘记录</span><span class="badge ok">已保存</span></div>
+          <div class="kpi-val mono" id="kLocal">0<small>条</small></div>
+          <div class="kpi-sub">本机浏览器持久化</div>
+        </div>
+        <div class="panel kpi warn">
+          <div class="kpi-top"><span>本月经营 / 成交</span><span class="badge warn">预警未接线</span></div>
+          <div class="kpi-val">未知</div>
+          <div class="kpi-sub">待接财务只读源 · 不造假</div>
+        </div>
+        <div class="panel kpi warn">
+          <div class="kpi-top"><span>公域渠道流量</span><span class="badge warn">预警未接线</span></div>
+          <div class="kpi-val">未知</div>
+          <div class="kpi-sub">抖音/小红书/视频号未接线</div>
+        </div>
+      </section>
+
+      <!-- ============ 3+4+5. 中部三栏：中左任务列表 | 中央三维事实链 | 右侧 AI 决策中枢 ============ -->
+      <section class="core-grid">
+        <!-- 3. 中左：任务列表 -->
+        <div class="panel">
+          <div class="panel-hd">
+            <h2>任务队列与复盘</h2>
+            <span class="sub" id="taskCount">加载中…</span>
+          </div>
+          <div class="panel-bd">
+            <div class="task-scroll" id="taskList"></div>
+          </div>
+        </div>
+
+        <!-- 4. 中央：2.5D 三维业务事实链 -->
+        <div class="panel chain-panel">
+          <div class="panel-hd">
+            <h2>三维业务事实链（2.5D 因果拓扑）</h2>
+            <span class="sub">点击节点高亮上下游链路并联动右侧 AI 决策</span>
+          </div>
+          <div class="chain-stage">
+            <div class="chain-floor" aria-hidden="true"></div>
+            <svg class="chain-svg" id="chainSvg" viewBox="0 0 600 380" preserveAspectRatio="none" aria-hidden="true">
+              <!-- 上行链路：渠道 -> 客服 -> 任务队列 -->
+              <path class="link-base" d="M 105 95 C 155 95, 160 95, 210 95"/>
+              <path class="link-glow" data-edge="growth-wechat" d="M 105 95 C 155 95, 160 95, 210 95"/>
+              <path class="link-base" d="M 390 95 C 435 95, 445 95, 495 95"/>
+              <path class="link-glow" data-edge="wechat-queue" d="M 390 95 C 435 95, 445 95, 495 95"/>
+              <!-- 跨行因果主干：任务队列 -> Agent协同 -->
+              <path class="link-base" d="M 495 145 C 495 210, 105 180, 105 245"/>
+              <path class="link-glow" data-edge="queue-agents" d="M 495 145 C 495 210, 105 180, 105 245"/>
+              <!-- 下行链路：Agent协同 -> 资产归档 -> 主人待决策 -->
+              <path class="link-base" d="M 190 278 C 215 278, 220 278, 245 278"/>
+              <path class="link-glow" data-edge="agents-assets" d="M 190 278 C 215 278, 220 278, 245 278"/>
+              <path class="link-base" d="M 395 278 C 430 278, 440 278, 480 278"/>
+              <path class="link-glow" data-edge="assets-decisions" d="M 395 278 C 430 278, 440 278, 480 278"/>
+            </svg>
+
+            <div class="node-grid" id="nodeGrid">
+              <button class="fact-node warn" type="button" data-node="growth">
+                <div class="node-top"><span class="node-step">NODE 01 · 入口</span><span class="badge warn">预警</span></div>
+                <div class="node-name">内容渠道与知识库</div>
+                <div class="node-metric">未知</div>
+                <div class="node-src">抖音/小红书/SKU · 未接线</div>
+              </button>
+
+              <button class="fact-node warn" type="button" data-node="wechat">
+                <div class="node-top"><span class="node-step">NODE 02 · 承接</span><span class="badge warn">TEST_ONLY</span></div>
+                <div class="node-name">微信客服边界</div>
+                <div class="node-metric">未知</div>
+                <div class="node-src">只读模式占位 · 零隐私上传</div>
+              </button>
+
+              <button class="fact-node ok selected" type="button" data-node="queue">
+                <div class="node-top"><span class="node-step">NODE 03 · 调度</span><span class="badge ok">实时只读</span></div>
+                <div class="node-name">GitHub 任务队列</div>
+                <div class="node-metric mono" id="nQueue">-- 条</div>
+                <div class="node-src">来源：fuguigpt-afk/-1-</div>
+              </button>
+
+              <button class="fact-node ok" type="button" data-node="agents">
+                <div class="node-top"><span class="node-step">NODE 04 · 执行</span><span class="badge ok">三方协同</span></div>
+                <div class="node-name">Agent 决策集群</div>
+                <div class="node-metric">2 在线 / 1 待恢复</div>
+                <div class="node-src">额度：未知 · PROTOCOL v1.0</div>
+              </button>
+
+              <button class="fact-node ok" type="button" data-node="assets">
+                <div class="node-top"><span class="node-step">NODE 05 · 沉淀</span><span class="badge ice">main 实时</span></div>
+                <div class="node-name">资产与规范归档</div>
+                <div class="node-metric mono" id="nAssets">-- 分支</div>
+                <div class="node-src">含 DESIGN.md &amp; v2/v3/v4</div>
+              </button>
+
+              <button class="fact-node risk" type="button" data-node="decisions">
+                <div class="node-top"><span class="node-step">NODE 06 · 红线</span><span class="badge risk">需主人批准</span></div>
+                <div class="node-name">待决策审批中心</div>
+                <div class="node-metric mono" id="nDecisions">-- 项</div>
+                <div class="node-src">发布 / 付款 / 权限强审批</div>
+              </button>
+            </div>
+
+            <div class="chain-legend">
+              <div class="legend-dots">
+                <span><i style="background:var(--emerald)"></i>正常 / 已接线</span>
+                <span><i style="background:var(--amber)"></i>预警 / 未接线（标未知）</span>
+                <span><i style="background:var(--red)"></i>风险 / 主人红线</span>
+                <span><i style="background:var(--ice)"></i>冰蓝因果事实链</span>
+              </div>
+              <span class="mono" id="chainStamp">核验：--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 右侧：AI 智能分析与行动建议 -->
+        <div class="panel ai-panel">
+          <div class="panel-hd">
+            <h2>AI 决策中枢</h2>
+            <span class="badge ice" id="aiNodeTag">NODE 03</span>
+          </div>
+          <div class="ai-body">
+            <div class="ai-focus">
+              <div class="ai-focus-hd"><b id="aiTitle">当前聚焦：GitHub 任务队列</b><span class="badge ok" id="aiStatus">实时只读</span></div>
+              <p id="aiSummary">正在同步仓库真实任务状态…</p>
+            </div>
+
+            <div class="ai-block">
+              <h3>事实口径与风险识别</h3>
+              <p id="aiRisk" style="font-size:12px;color:var(--ink-2);line-height:1.5">所有外部未接线经营指标严格标记为「未知」，杜绝幻觉决策。</p>
+            </div>
+
+            <div class="ai-block">
+              <h3>建议立即执行的动作</h3>
+              <div class="action-list" id="aiActions"></div>
+            </div>
+          </div>
+          <div class="ai-cmd">
+            <input id="cmd" type="text" aria-label="AI 决策指令" placeholder="输入：刷新 / 日间 / 夜间 / 决策 / 资产…">
+            <button id="cmdSend" type="button">执行</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 6. 底部：关键节点时间线 ============ -->
+      <section class="panel timeline-panel">
+        <div class="panel-hd">
+          <h2>关键节点时间线（main 分支真实推进轨迹）</h2>
+          <span class="sub" id="tlMeta">来源：GitHub Commits API（实时只读）</span>
+        </div>
+        <div class="panel-bd">
+          <div class="tl-track" id="tlTrack"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- 快速录入弹层 -->
+<div class="modal" id="entryModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="panel modal-card">
+    <h3 id="modalTitle">快速录入复盘 / 任务（保存至本机）</h3>
+    <form id="entryForm">
+      <label>分类（A 版 6 枚举）<select name="category">
+        <option value="工作">工作</option><option value="经营">经营</option><option value="客户">客户</option>
+        <option value="数据">数据</option><option value="协作">协作</option><option value="产品">产品</option>
+      </select></label>
+      <label>标题<input name="title" required maxlength="100" placeholder="例如：今日核心推进 45 分钟复盘"></label>
+      <label>备注 / 耗时<input name="note" maxlength="120" placeholder="选填：关键结果或阻塞点"></label>
+      <div class="modal-actions">
+        <button class="btn-sm" type="button" id="cancelEntryBtn">取消</button>
+        <button class="rail-pill primary" type="submit" style="padding:0 16px">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+  var REPO = "fuguigpt-afk/-1-";
+  var API_BASE = "https://api.github.com/repos/" + REPO;
+  var STORAGE_KEY = "ai_wb_v5_cockpit_entries";
+  var THEME_KEY = "ai_wb_v5_theme";
+
+  var SAMPLES = [
+    { title:"梳理本周经营重点与目标拆解", category:"经营", note:"样例/测试数据（非实时）" },
+    { title:"跟进客户 A 的合同签署进度", category:"客户", note:"样例/测试数据（非实时）" },
+    { title:"整理季度数据并输出分析简报", category:"数据", note:"样例/测试数据（非实时）" }
+  ];
+
+  var NODE_INTEL = {
+    growth: {
+      tag:"NODE 01 · 入口", title:"内容渠道与商品知识库", status:"预警 · 未接线", statusCls:"warn",
+      summary:"抖音、小红书、视频号及商品 SKU/FAQ 尚未接入真实只读源，当前统一显示「未知」，避免用假流量误导经营判断。",
+      risk:"当前漏斗入口无真实量化数据；建议先选定 1 个主渠道导出只读表接入。",
+      edges:["growth-wechat"],
+      actions:[
+        { title:"登记一条内容选题复盘", sub:"通过本地录入先沉淀高频动作", act:"open_entry" },
+        { title:"查看下游微信客服边界", sub:"聚焦 NODE 02 承接链路", act:"select_wechat" }
+      ]
+    },
+    wechat: {
+      tag:"NODE 02 · 承接", title:"微信客服（TEST_ONLY 边界）", status:"预警 · 安全占位", statusCls:"warn",
+      summary:"严守 schema-v3.0 隐私红线：当前仅保留 TEST_ONLY 只读占位，禁止上传微信号、手机号或聊天明文至公开仓库。",
+      risk:"未接只读网关前，待回复会话数与人工接管数均为「未知」。",
+      edges:["growth-wechat","wechat-queue"],
+      actions:[
+        { title:"核验下游任务队列", sub:"查看已接通的 GitHub 实时任务", act:"select_queue" },
+        { title:"检查红线审批项", sub:"确认上线前权限边界", act:"select_decisions" }
+      ]
+    },
+    queue: {
+      tag:"NODE 03 · 调度", title:"GitHub 实时任务队列", status:"正常 · 只读已通", statusCls:"ok",
+      summary:"已实时接通 fuguigpt-afk/-1- 公开只读 REST API，自动同步 Open Issues 与 Open PRs，零密钥、零写操作。",
+      risk:"若出现旧草稿 PR（如 PR #9）长期开启，易造成其他 Agent 误读，建议确认后清理。",
+      edges:["wechat-queue","queue-agents"],
+      actions:[
+        { title:"立即刷新 GitHub 只读源", sub:"重新拉取最新 Issue / PR / Commit", act:"refresh" },
+        { title:"录入一条今日复盘点", sub:"记录耗时与产出至本地工作台", act:"open_entry" },
+        { title:"追踪下游 Agent 执行态", sub:"聚焦 NODE 04 三方协同集群", act:"select_agents" }
+      ]
+    },
+    agents: {
+      tag:"NODE 04 · 执行", title:"三方 Agent 决策集群", status:"正常 · 2在线1待恢复", statusCls:"ok",
+      summary:"Antigravity 为唯一总指挥（5 分钟巡检），WorkBuddy 负责资料与口径（1 小时巡检），Codex 负责实现（需避开满载模型）。",
+      risk:"外部平台剩余额度无公开只读接口，严格标「未知」；Codex 断连时由总指挥补位防卡死。",
+      edges:["queue-agents","agents-assets"],
+      actions:[
+        { title:"检查沉淀资产与规范", sub:"查看 NODE 05 最新 main 提交", act:"select_assets" },
+        { title:"切换日间 / 夜间模式", sub:"按环境光线一键切换液态玻璃", act:"toggle_theme" }
+      ]
+    },
+    assets: {
+      tag:"NODE 05 · 沉淀", title:"资产与 DESIGN.md 归档", status:"正常 · main 实时", statusCls:"ok",
+      summary:"仓库 main 已沉淀 PROTOCOL.md、DESIGN.md、schema-v3.0 及 v2/v3/v4 原型，下方时间线实时展示最新提交轨迹。",
+      risk:"不同端若不读 DESIGN.md 易出现视觉割裂，已在 AGENTS.md 设为前置必读。",
+      edges:["agents-assets","assets-decisions"],
+      actions:[
+        { title:"刷新底部关键节点时间线", sub:"同步最新 main 分支提交", act:"refresh" },
+        { title:"进入主人待决策红线", sub:"确认是否发布到线上域名", act:"select_decisions" }
+      ]
+    },
+    decisions: {
+      tag:"NODE 06 · 红线", title:"主人待决策强审批中心", status:"风险 · 需主人批准", statusCls:"risk",
+      summary:"涉及「线上生产发布、资金付款、修改权限、删除重要数据」四类动作，任何 Agent 严禁擅自执行，必须由你拍板。",
+      risk:"当前存在线上发布待批准项及旧 PR #9 待确认清理。",
+      edges:["assets-decisions"],
+      actions:[
+        { title:"演练错误降级态", sub:"验证异常时绝不展示伪造数字", act:"mode_error" },
+        { title:"恢复正常作战态", sub:"返回全量实时视图", act:"mode_normal" }
+      ]
+    }
+  };
+
+  var state = { mode:"normal", selectedNode:"queue", search:"", issues:[], prs:[], commits:[], branches:[], lastFetch:"--", localEntries:[] };
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];}); }
+  function nowStr(){ var d=new Date(),p=function(n){return String(n).padStart(2,"0");}; return p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds()); }
+
+  var toastTimer;
+  function say(msg){
+    var el=$("toast"); el.textContent=msg; el.classList.add("show");
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){ el.classList.remove("show"); }, 2200);
+  }
+
+  function loadLocal(){ try{ state.localEntries = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }catch(e){ state.localEntries=[]; } }
+  function saveLocal(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state.localEntries)); }
+
+  function applyTheme(t){
+    document.documentElement.setAttribute("data-theme", t);
+    localStorage.setItem(THEME_KEY, t);
+    $("themeBtn").textContent = t === "dark" ? "切换日间玻璃" : "切换深色作战舱";
+  }
+
+  async function fetchRO(path){
+    var ctrl = new AbortController();
+    var tid = setTimeout(function(){ ctrl.abort(); }, 8000);
+    try{
+      var res = await fetch(API_BASE + path, { headers:{"Accept":"application/vnd.github+json"}, signal:ctrl.signal });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }finally{ clearTimeout(tid); }
+  }
+
+  async function syncGithub(){
+    $("syncText").textContent = "同步中…";
+    try{
+      var res = await Promise.all([
+        fetchRO("/issues?state=open&per_page=10"),
+        fetchRO("/pulls?state=open&per_page=10"),
+        fetchRO("/commits?sha=main&per_page=6"),
+        fetchRO("/branches?per_page=20")
+      ]);
+      state.issues = (res[0]||[]).filter(function(x){ return !x.pull_request; });
+      state.prs = res[1]||[];
+      state.commits = res[2]||[];
+      state.branches = res[3]||[];
+      state.lastFetch = nowStr();
+      $("syncText").textContent = "只读已同步 " + state.lastFetch;
+      if(state.mode === "normal") $("errBar").hidden = true;
+      renderAll();
+    }catch(e){
+      state.lastFetch = nowStr() + "（降级）";
+      $("syncText").textContent = "只读同步受限";
+      $("errText").textContent = "GitHub 只读拉取失败（"+(e&&e.message?e.message:"网络超时")+"），已安全降级，禁止伪造数据。";
+      $("errBar").hidden = false;
+      renderAll();
+    }
+  }
+
+  function matchQ(txt){ return !state.search || String(txt||"").toLowerCase().indexOf(state.search.toLowerCase()) !== -1; }
+
+  function renderNodeSelection(){
+    var key = state.selectedNode;
+    var intel = NODE_INTEL[key] || NODE_INTEL.queue;
+
+    Array.prototype.forEach.call($("nodeGrid").querySelectorAll(".fact-node"), function(n){
+      n.classList.toggle("selected", n.getAttribute("data-node") === key);
+    });
+    Array.prototype.forEach.call($("chainSvg").querySelectorAll(".link-glow"), function(p){
+      p.classList.toggle("lit", intel.edges.indexOf(p.getAttribute("data-edge")) !== -1);
+    });
+
+    $("aiNodeTag").textContent = intel.tag;
+    $("aiTitle").textContent = "当前聚焦：" + intel.title;
+    $("aiStatus").textContent = intel.status;
+    $("aiStatus").className = "badge " + intel.statusCls;
+    $("aiSummary").textContent = intel.summary;
+    $("aiRisk").textContent = intel.risk;
+    $("aiActions").innerHTML = intel.actions.map(function(a){
+      return '<div class="action-item"><div class="atx"><b>'+esc(a.title)+'</b><span>'+esc(a.sub)+'</span></div><button class="act-btn" type="button" data-act="'+esc(a.act)+'">执行</button></div>';
+    }).join("");
+  }
+
+  function renderAll(){
+    $("kLocal").innerHTML = state.localEntries.length + "<small>条</small>";
+    $("chainStamp").textContent = "核验：" + state.lastFetch;
+
+    if(state.mode === "empty"){
+      $("cockpitMain").hidden = true; $("errBar").hidden = true; $("stateOverride").hidden = false;
+      $("stateOverride").innerHTML = '<b>空状态（Empty State）</b>当前筛选或数据源无记录，作战舱严守口径不填充虚假指标。';
+      return;
+    }
+    if(state.mode === "error"){
+      $("cockpitMain").hidden = true; $("errBar").hidden = false; $("stateOverride").hidden = false;
+      $("stateOverride").innerHTML = '<b>错误降级态（Error State）</b>模拟只读接口超时或 403 限流，所有实时指标安全保持「未知」。';
+      return;
+    }
+    $("cockpitMain").hidden = false; $("stateOverride").hidden = true;
+
+    var decCount = state.prs.length + 2;
+    $("kDecisions").innerHTML = decCount + "<small>项</small>";
+    $("kDecisionsSub").textContent = "Open PR: " + state.prs.length + " + 强审批 · " + state.lastFetch;
+    $("kIssues").innerHTML = state.issues.length + "<small>条</small>";
+    $("kIssuesSub").textContent = "GitHub Issues · " + state.lastFetch;
+    $("kBranches").innerHTML = state.branches.length + "<small>个</small>";
+    $("kBranchesSub").textContent = "GitHub Branches · " + state.lastFetch;
+
+    $("nQueue").textContent = (state.issues.length + state.prs.length) + " 条";
+    $("nAssets").textContent = state.branches.length + " 分支";
+    $("nDecisions").textContent = decCount + " 项";
+
+    // 中左任务列表
+    var items = [];
+    state.issues.forEach(function(i){ items.push({ kind:"Issue", cls:"", badge:"ok", num:"#"+i.number, title:i.title, meta:"GitHub 只读 · "+(i.updated_at||"").slice(0,16).replace("T"," "), url:i.html_url }); });
+    state.prs.forEach(function(p){ items.push({ kind:"PR", cls:"", badge:"ice", num:"#"+p.number, title:p.title, meta:"Open PR · "+(p.updated_at||"").slice(0,16).replace("T"," "), url:p.html_url }); });
+    state.localEntries.forEach(function(e){ items.push({ kind:e.category, cls:"local", badge:"ok", num:"本地", title:e.title, meta:e.note+" · "+e.time, url:"" }); });
+    SAMPLES.forEach(function(s){ items.push({ kind:s.category, cls:"sample", badge:"warn", num:"样例", title:s.title, meta:s.note, url:"" }); });
+
+    var filtered = items.filter(function(x){ return matchQ(x.num+" "+x.title+" "+x.kind+" "+x.meta); });
+    $("taskCount").textContent = filtered.length + " 项";
+    $("taskList").innerHTML = filtered.length ? filtered.map(function(x){
+      var tag = x.url ? 'a href="'+esc(x.url)+'" target="_blank" rel="noopener"' : 'div';
+      var end = x.url ? 'a' : 'div';
+      return '<'+tag+' class="task-card '+x.cls+'"><div class="task-top"><span class="badge '+x.badge+'">'+esc(x.kind)+'</span><span class="mono" style="font-size:11px;color:var(--ink-3)">'+esc(x.num)+'</span></div><div class="task-title">'+esc(x.title)+'</div><div class="task-meta"><span>'+esc(x.meta)+'</span></div></'+end+'>';
+    }).join("") : '<div class="state-box" style="padding:20px">无匹配任务</div>';
+
+    // 底部时间线（真实 main 提交）
+    var tl = state.commits.filter(function(c){
+      var m = c.commit && c.commit.message ? c.commit.message.split("\n")[0] : "";
+      return matchQ((c.sha||"").slice(0,7)+" "+m);
+    });
+    $("tlTrack").innerHTML = tl.length ? tl.map(function(c){
+      var sha = (c.sha||"").slice(0,7);
+      var m = c.commit && c.commit.message ? c.commit.message.split("\n")[0] : "";
+      var dt = c.commit && c.commit.author && c.commit.author.date ? c.commit.author.date.slice(0,16).replace("T"," ") : "";
+      return '<div class="tl-node"><div class="tl-sha mono">'+esc(sha)+'</div><div class="tl-msg" title="'+esc(m)+'">'+esc(m)+'</div><div class="tl-time">'+esc(dt)+'</div></div>';
+    }).join("") : '<div class="tl-node"><div class="tl-msg">暂无提交节点</div></div>';
+
+    renderNodeSelection();
+  }
+
+  // 事件绑定
+  $("nodeGrid").addEventListener("click", function(e){
+    var n = e.target.closest(".fact-node"); if(!n) return;
+    state.selectedNode = n.getAttribute("data-node");
+    renderNodeSelection();
+  });
+
+  $("railNav").addEventListener("click", function(e){
+    var b = e.target.closest(".nav-btn"); if(!b) return;
+    Array.prototype.forEach.call(this.querySelectorAll(".nav-btn"), function(x){ x.classList.toggle("active", x===b); });
+    var f = b.getAttribute("data-focus");
+    if(f === "kb") state.selectedNode = "growth";
+    else if(f !== "all") state.selectedNode = f;
+    renderNodeSelection();
+  });
+
+  $("aiActions").addEventListener("click", function(e){
+    var b = e.target.closest(".act-btn"); if(!b) return;
+    var act = b.getAttribute("data-act");
+    if(act === "refresh"){ syncGithub(); say("已触发 GitHub 只读刷新"); }
+    else if(act === "open_entry"){ $("entryForm").reset(); $("entryModal").hidden = false; }
+    else if(act === "toggle_theme"){ applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"); }
+    else if(act === "mode_error"){ state.mode="error"; renderAll(); }
+    else if(act === "mode_normal"){ state.mode="normal"; renderAll(); }
+    else if(act.indexOf("select_")===0){ state.selectedNode = act.replace("select_",""); renderNodeSelection(); }
+  });
+
+  $("modeSeg").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if(!b) return;
+    state.mode = b.getAttribute("data-mode");
+    Array.prototype.forEach.call(this.querySelectorAll("button"), function(x){ x.classList.toggle("active", x===b); });
+    renderAll();
+  });
+  $("recoverBtn").onclick = function(){
+    state.mode = "normal";
+    Array.prototype.forEach.call($("modeSeg").querySelectorAll("button"), function(x){ x.classList.toggle("active", x.getAttribute("data-mode")==="normal"); });
+    $("errBar").hidden = true; renderAll();
+  };
+  $("refreshBtn").onclick = function(){ syncGithub(); say("正在同步只读数据…"); };
+  $("themeBtn").onclick = function(){ applyTheme(document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark"); };
+  $("openEntryBtn").onclick = function(){ $("entryForm").reset(); $("entryModal").hidden = false; };
+  $("cancelEntryBtn").onclick = function(){ $("entryModal").hidden = true; };
+  $("entryModal").onclick = function(e){ if(e.target===this) this.hidden=true; };
+  $("entryForm").onsubmit = function(e){
+    e.preventDefault();
+    var f = e.target;
+    state.localEntries.unshift({ category:f.category.value, title:f.title.value.trim(), note:f.note.value.trim()||"本地复盘", time:nowStr() });
+    saveLocal(); $("entryModal").hidden = true; renderAll(); say("已保存至本机作战舱");
+  };
+
+  $("q").addEventListener("input", function(){ state.search = this.value.trim(); renderAll(); });
+  document.addEventListener("keydown", function(e){
+    if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==="k"){ e.preventDefault(); $("q").focus(); $("q").select(); }
+    if(e.key==="Escape") $("entryModal").hidden = true;
+  });
+
+  function runCmd(){
+    var v = $("cmd").value.trim(); if(!v) return;
+    $("cmd").value = "";
+    if(v.indexOf("刷新")>=0){ syncGithub(); say("决策中枢：已刷新只读源"); return; }
+    if(v.indexOf("日间")>=0 || v.indexOf("浅色")>=0){ applyTheme("light"); return; }
+    if(v.indexOf("夜间")>=0 || v.indexOf("深色")>=0){ applyTheme("dark"); return; }
+    if(v.indexOf("决策")>=0){ state.selectedNode="decisions"; renderNodeSelection(); return; }
+    if(v.indexOf("资产")>=0){ state.selectedNode="assets"; renderNodeSelection(); return; }
+    if(v.indexOf("客服")>=0){ state.selectedNode="wechat"; renderNodeSelection(); return; }
+    if(v.indexOf("Agent")>=0){ state.selectedNode="agents"; renderNodeSelection(); return; }
+    if(v.indexOf("空状态")>=0){ state.mode="empty"; renderAll(); return; }
+    if(v.indexOf("错误")>=0){ state.mode="error"; renderAll(); return; }
+    if(v.indexOf("正常")>=0){ state.mode="normal"; renderAll(); return; }
+    $("q").value = v; state.search = v; renderAll();
+    say("已按「"+v+"」检索任务与时间线");
+  }
+  $("cmdSend").onclick = runCmd;
+  $("cmd").onkeydown = function(e){ if(e.key==="Enter") runCmd(); };
+
+  var params = new URLSearchParams(window.location.search);
+  var initT = params.get("theme") || localStorage.getItem(THEME_KEY) || "dark";
+  applyTheme(initT);
+  loadLocal();
+  renderAll();
+  syncGithub();
+})();
+</script>
+</body>
+</html>
